@@ -4,12 +4,31 @@ const sidebar = document.querySelector('.sidebar');
 const toast = document.querySelector('.toast');
 const typographyToggle = document.querySelector('[data-nav-toggle="typography"]');
 const typographySubnav = document.querySelector('#typography-subnav');
-const primaryColorInput = document.querySelector('[data-primary-color]');
-const primaryHexInput = document.querySelector('[data-primary-hex]');
-const secondaryColorInput = document.querySelector('[data-secondary-color]');
-const secondaryHexInput = document.querySelector('[data-secondary-hex]');
-const secondaryAutoInput = document.querySelector('[data-secondary-auto]');
-const colorCssOutput = document.querySelector('[data-color-css-output]');
+const colorToggle = document.querySelector('[data-nav-toggle="color"]');
+const colorSubnav = document.querySelector('#color-subnav');
+const colorSectionIds = ['color-selection', 'color-templates', 'color-preview', 'status-colors'];
+const statusDefinitions = {
+  danger: { label: '위험', icon: '×', usage: '오류·실패·삭제 등 위험한 행동', sample: '입력 내용을 다시 확인하세요.' },
+  success: { label: '성공', icon: '✓', usage: '완료·저장·정상 처리', sample: '변경사항이 저장되었습니다.' },
+  info: { label: '안내', icon: 'ⓘ', usage: '도움말·참고·일반 안내', sample: '새로운 기능을 확인하세요.' },
+  warning: { label: '주의', icon: '!', usage: '주의가 필요한 조건·확인 요청', sample: '저장하지 않은 변경사항이 있습니다.' },
+};
+const fixedTokenStyle = getComputedStyle(root);
+const statusColors = Object.fromEntries(Object.entries(statusDefinitions).map(([key, definition]) => [key, {
+  ...definition,
+  color: fixedTokenStyle.getPropertyValue(`--ds-status-${key}`).trim().toUpperCase(),
+  background: fixedTokenStyle.getPropertyValue(`--ds-status-${key}-bg`).trim().toUpperCase(),
+}]));
+const statusGrid = document.querySelector('[data-status-grid]');
+if (statusGrid) {
+  statusGrid.innerHTML = Object.entries(statusColors).map(([key, status]) => `<article class="status-card">
+    <h3>${status.label}</h3><p>${status.usage}</p>
+    <div class="status-example" style="color:var(--ds-status-${key});background:var(--ds-status-${key}-bg)"><span aria-hidden="true">${status.icon}</span>${status.sample}</div>
+    <dl><div><dt>텍스트·아이콘</dt><dd><span class="status-dot" style="background:var(--ds-status-${key})"></span>${status.color}</dd></div><div><dt>배경</dt><dd><span class="status-dot" style="background:var(--ds-status-${key}-bg)"></span>${status.background}</dd></div></dl>
+    <code>--ds-status-${key}</code>
+  </article>`).join('');
+  document.querySelector('[data-status-css]').textContent = ':root {\n' + Object.entries(statusColors).map(([key, status]) => `  --ds-status-${key}: ${status.color};\n  --ds-status-${key}-bg: ${status.background};`).join('\n') + '\n}';
+}
 const paletteSteps = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 const paletteLightness = [97, 92, 84, 74, 62, 48, 38, 30, 23, 17];
 
@@ -24,14 +43,26 @@ menuButton?.addEventListener('click', () => {
 });
 
 document.querySelectorAll('.nav-link[href^="#"], .subnav-link[href^="#"]').forEach((link) => {
-  link.addEventListener('click', () => sidebar.classList.remove('is-open'));
+  link.addEventListener('click', () => {
+    sidebar.classList.remove('is-open');
+    menuButton?.setAttribute('aria-expanded', 'false');
+  });
 });
 
-typographyToggle?.addEventListener('click', () => {
-  const isExpanded = typographyToggle.getAttribute('aria-expanded') === 'true';
-  typographyToggle.setAttribute('aria-expanded', String(!isExpanded));
-  typographySubnav.hidden = isExpanded;
-});
+document.querySelectorAll('[data-nav-toggle]').forEach(toggle => toggle.addEventListener('click', () => {
+  const page = toggle.dataset.navToggle;
+  const subnav = document.getElementById(toggle.getAttribute('aria-controls'));
+  sidebar.classList.remove('is-open');
+  menuButton?.setAttribute('aria-expanded', 'false');
+  if (root.dataset.activePage !== page) {
+    window.location.hash = page;
+    return;
+  }
+  if (window.location.hash !== `#${page}`) window.location.hash = page;
+  const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+  toggle.setAttribute('aria-expanded', String(!isExpanded));
+  subnav.hidden = isExpanded;
+}));
 
 function getActiveCanvas() {
   return document.querySelector(`[data-mode-panel="${root.dataset.typeMode}"] .specimen__canvas`);
@@ -142,102 +173,6 @@ function createScale(baseHsl, options = {}) {
   });
 }
 
-function renderPalette(name, colors) {
-  const container = document.querySelector(`[data-palette="${name}"]`);
-  if (!container) return;
-  container.innerHTML = colors.map(({ step, hex }) => (
-    `<div class="swatch" style="--swatch-color:${hex};--swatch-text:${getContrastText(hex)}">
-      <span class="swatch__name">${name}-${step}</span>
-      <span class="swatch__hex">${hex}</span>
-    </div>`
-  )).join('');
-}
-
-function buildColorCss(palettes) {
-  const lines = [':root {'];
-  Object.entries(palettes).forEach(([name, colors]) => {
-    colors.forEach(({ step, hex }) => {
-      lines.push(`  --ds-${name}-${step}: ${hex};`);
-    });
-    lines.push('');
-  });
-  lines.push('}');
-  return lines.join('\n').replace('\n\n}', '\n}');
-}
-
-function getRecommendedSecondaryHsl(baseHsl) {
-  return {
-    h: (baseHsl.h + 180) % 360,
-    s: clamp(baseHsl.s - 8, 34, 84),
-    l: baseHsl.l,
-  };
-}
-
-function mixHue(firstHue, secondHue) {
-  const first = firstHue * Math.PI / 180;
-  const second = secondHue * Math.PI / 180;
-  const x = Math.cos(first) + Math.cos(second);
-  const y = Math.sin(first) + Math.sin(second);
-  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-}
-
-function updateColorGenerator(nextHex, options = {}) {
-  const hex = normalizeHex(nextHex);
-  if (!hex) return;
-
-  const baseHsl = rgbToHsl(hexToRgb(hex));
-  const isSecondaryAuto = options.secondaryAuto ?? secondaryAutoInput?.checked ?? true;
-  const customSecondaryHex = normalizeHex(options.secondaryHex || secondaryHexInput?.value)
-    || normalizeHex(localStorage.getItem('my-design-system-secondary-color') || '')
-    || '#D8A71D';
-  const secondaryHsl = isSecondaryAuto
-    ? getRecommendedSecondaryHsl(baseHsl)
-    : rgbToHsl(hexToRgb(customSecondaryHex));
-  const grayHsl = {
-    h: mixHue(baseHsl.h, secondaryHsl.h),
-    s: clamp((baseHsl.s + secondaryHsl.s) * .055, 6, 14),
-    l: baseHsl.l,
-  };
-  const palettes = {
-    primary: createScale(baseHsl),
-    secondary: createScale(secondaryHsl, { saturationOffset: -4 }),
-    gray: createScale(grayHsl, { fixedSaturation: grayHsl.s }),
-  };
-
-  Object.entries(palettes).forEach(([name, colors]) => {
-    colors.forEach(({ step, hex: colorHex }) => {
-      root.style.setProperty(`--ds-${name}-${step}`, colorHex);
-    });
-    renderPalette(name, colors);
-  });
-
-  const primaryMain = palettes.primary.find((item) => item.step === 60)?.hex ?? hex;
-  const secondaryMain = isSecondaryAuto
-    ? palettes.secondary.find((item) => item.step === 60)?.hex ?? hex
-    : customSecondaryHex;
-
-  if (!isSecondaryAuto) {
-    const secondaryToken = palettes.secondary.find((item) => item.step === 60);
-    if (secondaryToken) {
-      secondaryToken.hex = customSecondaryHex;
-      root.style.setProperty('--ds-secondary-60', customSecondaryHex);
-      renderPalette('secondary', palettes.secondary);
-    }
-  }
-
-  document.querySelector('[data-primary-preview]').textContent = primaryMain;
-  document.querySelector('[data-secondary-preview]').textContent = secondaryMain;
-  if (primaryColorInput) primaryColorInput.value = hex;
-  if (primaryHexInput) primaryHexInput.value = hex;
-  if (secondaryColorInput) secondaryColorInput.value = secondaryMain;
-  if (secondaryHexInput) secondaryHexInput.value = secondaryMain;
-  if (secondaryAutoInput) secondaryAutoInput.checked = isSecondaryAuto;
-  if (colorCssOutput) colorCssOutput.textContent = buildColorCss(palettes);
-  localStorage.setItem('my-design-system-primary-color', hex);
-  localStorage.setItem('my-design-system-secondary-color', secondaryMain);
-  localStorage.setItem('my-design-system-secondary-mode', isSecondaryAuto ? 'auto' : 'manual');
-}
-
 function showToast(message = '복사했습니다') {
   if (!toast) return;
   toast.textContent = message;
@@ -309,14 +244,54 @@ function setTypeMode(mode) {
 }
 
 function setActiveSubnav(id) {
+  const navigationId = ['color', 'color-selection', 'color-templates', 'color-preview'].includes(id) ? 'color-selection' : id;
+  const isTypography = ['font-size', 'semantic', 'font-weight', 'code'].includes(id);
+  typographyToggle?.classList.toggle('is-active', isTypography);
+  colorToggle?.classList.toggle('is-active', id === 'color' || colorSectionIds.includes(id));
   document.querySelectorAll('.nav-link[href^="#"], .subnav-link[href^="#"]').forEach((link) => {
-    link.classList.toggle('is-active', link.getAttribute('href') === `#${id}`);
+    link.classList.toggle('is-active', link.getAttribute('href') === `#${navigationId}`);
   });
 }
 
+function showPageFromHash() {
+  const id = window.location.hash.slice(1);
+  const page = id === 'color' || colorSectionIds.includes(id) ? 'color' : 'typography';
+  const changed = root.dataset.activePage !== page;
+  root.dataset.activePage = page;
+
+  document.querySelectorAll('[data-page]').forEach((element) => {
+    element.hidden = element.dataset.page !== page;
+  });
+  document.querySelectorAll('.content > .section').forEach((section) => {
+    section.hidden = (section.id === 'color' ? 'color' : 'typography') !== page;
+  });
+  document.querySelector('.mode-switch').hidden = page === 'color';
+  document.title = `My Design System - ${page === 'color' ? 'Color' : 'Typography'}`;
+
+  if (changed && page === 'typography') {
+    typographyToggle.setAttribute('aria-expanded', 'true');
+    typographySubnav.hidden = false;
+  }
+  if (changed && page === 'color') {
+    colorToggle.setAttribute('aria-expanded', 'true');
+    colorSubnav.hidden = false;
+  }
+  setActiveSubnav(page === 'color' ? (colorSectionIds.includes(id) ? id : 'color-selection') : (['font-size', 'semantic', 'font-weight', 'code'].includes(id) ? id : 'font-size'));
+  updatePreviewMetrics();
+
+  const target = document.getElementById(id);
+  if (target && !target.hidden && id !== 'top' && id !== 'color') {
+    target.scrollIntoView({ behavior: 'instant', block: 'start' });
+  } else {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+}
+
+window.addEventListener('hashchange', showPageFromHash);
+
 const sectionObserver = new IntersectionObserver((entries) => {
   const visible = entries
-    .filter((entry) => entry.isIntersecting)
+    .filter((entry) => entry.isIntersecting && !entry.target.hidden && !entry.target.closest('.section')?.hidden)
     .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
 
   if (visible) setActiveSubnav(visible.target.id);
@@ -325,7 +300,7 @@ const sectionObserver = new IntersectionObserver((entries) => {
   threshold: [0.1, 0.4, 0.7],
 });
 
-['color', 'font-size', 'semantic', 'font-weight', 'code'].forEach((id) => {
+[...colorSectionIds, 'font-size', 'semantic', 'font-weight', 'code'].forEach((id) => {
   const section = document.getElementById(id);
   if (section) sectionObserver.observe(section);
 });
@@ -360,45 +335,5 @@ document.querySelectorAll('[data-copy-block]').forEach((button) => {
   });
 });
 
-primaryColorInput?.addEventListener('input', () => updateColorGenerator(primaryColorInput.value));
-
-primaryHexInput?.addEventListener('input', () => {
-  const hex = normalizeHex(primaryHexInput.value);
-  if (hex) updateColorGenerator(hex);
-});
-
-secondaryColorInput?.addEventListener('input', () => {
-  if (secondaryAutoInput) secondaryAutoInput.checked = false;
-  updateColorGenerator(primaryColorInput?.value || '#1d4ed8', {
-    secondaryAuto: false,
-    secondaryHex: secondaryColorInput.value,
-  });
-});
-
-secondaryHexInput?.addEventListener('input', () => {
-  const hex = normalizeHex(secondaryHexInput.value);
-  if (!hex) return;
-  if (secondaryAutoInput) secondaryAutoInput.checked = false;
-  updateColorGenerator(primaryColorInput?.value || '#1d4ed8', {
-    secondaryAuto: false,
-    secondaryHex: hex,
-  });
-});
-
-secondaryAutoInput?.addEventListener('change', () => {
-  updateColorGenerator(primaryColorInput?.value || '#1d4ed8', {
-    secondaryAuto: secondaryAutoInput.checked,
-    secondaryHex: secondaryHexInput?.value,
-  });
-});
-
-document.querySelectorAll('[data-copy-color-css]').forEach((button) => {
-  button.addEventListener('click', () => copyText(colorCssOutput?.textContent ?? '', button));
-});
-
 setTypeMode(localStorage.getItem('my-design-system-type-mode') || root.dataset.typeMode);
-updateColorGenerator(localStorage.getItem('my-design-system-primary-color') || primaryColorInput?.value || '#1d4ed8', {
-  secondaryAuto: localStorage.getItem('my-design-system-secondary-mode') !== 'manual',
-  secondaryHex: localStorage.getItem('my-design-system-secondary-color') || secondaryColorInput?.value,
-});
-setActiveSubnav('font-size');
+showPageFromHash();

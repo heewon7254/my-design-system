@@ -1,6 +1,15 @@
 @charset "utf-8";
 
 :root {
+  /* Fixed semantic status colors, independent of the brand palette. */
+  --ds-status-danger: #b91c1c;
+  --ds-status-danger-bg: #fef2f2;
+  --ds-status-success: #166534;
+  --ds-status-success-bg: #f0fdf4;
+  --ds-status-info: #1d4ed8;
+  --ds-status-info-bg: #eff6ff;
+  --ds-status-warning: #92400e;
+  --ds-status-warning-bg: #fffbeb;
   --ds-font-family-base: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
 
   /* Primitive color tokens. These are replaced in the browser by the color generator. */

@@ -30,7 +30,6 @@
   <aside class="sidebar" aria-label="디자인 시스템 메뉴">
     <nav>
       <section class="nav-group">
-        <p class="nav-group__title">기초 스타일</p>
         <ul class="nav-list">
           <li class="nav-tree">
             <button class="nav-link nav-link--toggle is-active" type="button" data-nav-toggle="typography"
@@ -45,12 +44,15 @@
               <li><a class="subnav-link" href="#code">Code</a></li>
             </ul>
           </li>
-        </ul>
-      </section>
-      <section class="nav-group">
-        <p class="nav-group__title">상태</p>
-        <ul class="nav-list">
-          <li><a class="nav-link" href="#color">Color</a></li>
+          <li class="nav-tree">
+            <button class="nav-link nav-link--toggle" type="button" data-nav-toggle="color" aria-expanded="true" aria-controls="color-subnav">
+              <span>Color</span><span class="nav-link__chevron" aria-hidden="true"></span>
+            </button>
+            <ul class="subnav-list" id="color-subnav">
+              <li><a class="subnav-link" href="#color-selection">Palette</a></li>
+              <li><a class="subnav-link" href="#status-colors">Status Colors</a></li>
+            </ul>
+          </li>
           <li><span class="nav-link is-disabled">Spacing <span class="soon">준비중</span></span></li>
           <li><span class="nav-link is-disabled">Component <span class="soon">준비중</span></span></li>
         </ul>
@@ -59,8 +61,8 @@
   </aside>
 
   <main class="main" id="top">
-    <section class="hero">
-      <div class="breadcrumb">기초 스타일 / Typography</div>
+    <section class="hero" data-page="typography">
+      <div class="breadcrumb">Typography</div>
       <p class="mode-eyebrow"><span data-current-mode-label>사용자단</span> 기준</p>
       <h1>Typography</h1>
       <p class="hero__description">
@@ -71,6 +73,18 @@
         <span class="status-chip">rem based</span>
         <span class="status-chip">px named token</span>
         <span class="status-chip">mode switch</span>
+      </div>
+    </section>
+
+    <section class="hero" data-page="color" hidden>
+      <div class="breadcrumb">Color</div>
+      <p class="mode-eyebrow">UI 컬러 가이드</p>
+      <h1>Color</h1>
+      <p class="hero__description">원하는 색을 고정하고 여러 추천 조합을 비교하세요. 각 색은 <code>blue-10</code>부터 <code>blue-100</code>까지 단계로 표현하고, Gray 팔레트도 함께 생성합니다. 버튼과 배경에 적용된 모습까지 확인할 수 있습니다.</p>
+      <div class="hero__status">
+        <span class="status-chip">Primary &amp; Secondary</span>
+        <span class="status-chip">Gray scale</span>
+        <span class="status-chip">CSS export</span>
       </div>
     </section>
 
@@ -101,81 +115,6 @@
             <span>토큰 예시</span>
             <strong>size-18</strong>
           </div>
-        </div>
-      </section>
-
-      <section class="section" id="color">
-        <div class="section-heading">
-          <div>
-            <p class="section-kicker">Color Generator</p>
-            <h2 class="section-title">Primary를 정하면 팔레트가 같이 생성됩니다</h2>
-          </div>
-          <p class="section-description">
-            Primary 색상을 선택하면 어울리는 secondary와 primary 톤, 그리고 primary의 온도를 살짝 반영한 gray 단계가 자동으로 만들어집니다.
-          </p>
-        </div>
-
-        <div class="color-generator">
-          <div class="color-control-panel">
-            <label class="color-picker-field">
-              <span>Primary</span>
-              <input type="color" value="#1d4ed8" data-primary-color />
-            </label>
-            <label class="text-field">
-              <span>Hex value</span>
-              <input type="text" value="#1d4ed8" maxlength="7" spellcheck="false" data-primary-hex />
-            </label>
-            <label class="color-picker-field">
-              <span>Secondary</span>
-              <input type="color" value="#d8a71d" data-secondary-color />
-            </label>
-            <label class="text-field">
-              <span>Hex value</span>
-              <input type="text" value="#d8a71d" maxlength="7" spellcheck="false" data-secondary-hex />
-            </label>
-            <label class="toggle-field">
-              <input type="checkbox" checked data-secondary-auto />
-              <span>Secondary 자동 추천</span>
-            </label>
-            <button class="copy-btn" type="button" data-copy-color-css>CSS 복사</button>
-          </div>
-
-          <div class="palette-summary">
-            <div class="palette-hero" data-palette-hero="primary">
-              <span>Primary</span>
-              <strong data-primary-preview>#1D4ED8</strong>
-            </div>
-            <div class="palette-hero" data-palette-hero="secondary">
-              <span>Secondary</span>
-              <strong data-secondary-preview>#D8A71D</strong>
-            </div>
-          </div>
-
-          <div class="palette-group">
-            <div class="palette-group__heading">
-              <h3>Primary scale</h3>
-              <span>primary-10 to primary-100</span>
-            </div>
-            <div class="swatch-grid" data-palette="primary"></div>
-          </div>
-
-          <div class="palette-group">
-            <div class="palette-group__heading">
-              <h3>Secondary scale</h3>
-              <span>secondary-10 to secondary-100</span>
-            </div>
-            <div class="swatch-grid" data-palette="secondary"></div>
-          </div>
-
-          <div class="palette-group">
-            <div class="palette-group__heading">
-              <h3>Gray scale</h3>
-              <span>gray-10 to gray-100</span>
-            </div>
-            <div class="swatch-grid" data-palette="gray"></div>
-          </div>
-
-          <pre class="code-block color-code-block"><button type="button" data-copy-color-css>복사</button><code data-color-css-output></code></pre>
         </div>
       </section>
 
@@ -520,11 +459,47 @@
 
 document.documentElement.dataset.typeMode = "admin";</code></pre>
       </section>
+
+      <section class="section palette-studio" id="color">
+        <div class="color-overview">
+          <p class="section-kicker">개요</p>
+          <h2 class="section-title">색상은 단계로, 역할은 사용 목적에 맞게 관리합니다</h2>
+          <p class="section-description">
+            색상 토큰은 <code>--ds-blue-10</code>부터 <code>--ds-blue-100</code>까지 밝은 색에서 어두운 색 순서로 구성합니다.
+            선택한 원본 색은 <code>--ds-blue-60</code>에 유지하고, 배경·테두리·텍스트에 사용할 파생색과 <code>--ds-gray-10</code>부터 시작하는 Gray 단계를 함께 생성합니다.
+            Primary는 주요 버튼에, 보조 버튼은 Primary 계열의 테두리와 텍스트에 적용해 행동의 우선순위를 표현합니다.
+          </p>
+        </div>
+        <div class="studio-overview">
+        <div class="studio-step" id="color-selection">
+          <div class="studio-heading">
+            <div><span class="step-number">01</span><h3>색상 선택 &amp; 고정</h3></div>
+            <div class="studio-actions studio-actions--heading">
+              <button type="button" class="studio-button" data-add-color>+ 색상 추가</button>
+              <button type="button" class="studio-button studio-button--primary" data-regenerate>새 조합 추천</button>
+            </div>
+          </div>
+          <p class="studio-note">직접 바꾼 색은 자동으로 고정됩니다. 색상 추가로 최대 6색까지 구성하세요.</p>
+          <div class="seed-grid" data-seed-grid></div>
+        </div>
+        <div class="studio-step" id="color-templates"><div class="studio-heading"><div><span class="step-number">02</span><h3>추천 템플릿</h3></div><span class="studio-note">색상별 10–100 단계 + Gray 자동 추가</span></div><p class="studio-note">선택한 원본 색은 60 단계에 유지됩니다. 밝은 배경부터 강조색, 어두운 텍스트까지 비교하세요. 같은 계열의 색은 blue-2처럼 구분합니다.</p><p class="template-rule">왼쪽 10 → 오른쪽 100 · 원본 색은 60 · Gray는 자동 추가</p><div class="template-grid" data-template-grid></div></div>
+        </div>
+        <div class="studio-step" id="color-preview"><div class="studio-heading"><div><span class="step-number">03</span><h3>컴포넌트 미리보기</h3></div><span class="studio-note">선택한 팔레트가 즉시 반영됩니다</span></div><div class="ui-preview" data-ui-preview></div><p class="studio-note" data-contrast-summary></p><p class="studio-note">성공·오류 상태는 브랜드 색과 별도로 관리합니다. Accent는 상태 의미를 대신하지 않습니다.</p></div>
+        <details class="studio-step"><summary>색상 단계 &amp; CSS 토큰</summary><div class="studio-actions"><button class="studio-button" type="button" data-export-palette>CSS 복사</button></div><div class="studio-scales" data-studio-scales></div><pre class="code-block color-code-block"><code data-studio-css></code></pre></details>
+        <section class="studio-step status-section" id="status-colors">
+          <p class="section-kicker">Status Colors</p>
+          <h2 class="section-title">위험 · 성공 · 안내 · 주의</h2>
+          <p class="studio-note">상태를 전달하는 색은 브랜드 팔레트와 별도로 고정합니다. 색상 추천이나 템플릿 변경의 영향을 받지 않으며, 아이콘과 문구를 함께 사용합니다.</p>
+          <div class="status-grid" data-status-grid></div>
+          <pre class="code-block"><button type="button" data-copy-block>복사</button><code data-status-css></code></pre>
+        </section>
+      </section>
     </div>
   </main>
 
   <div class="toast" role="status" aria-live="polite" hidden>복사했습니다</div>
   <script src="./app.js"></script>
+  <script src="./palette.js"></script>
 </body>
 
 </html>
