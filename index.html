@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="ko" data-type-mode="user">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Design System - Color & Typography</title>
+  <link rel="stylesheet" href="./tokens.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="#top">
+        <span class="brand__mark">DS</span>
+        <span>My Design System</span>
+      </a>
+      <div class="topbar__meta">
+        <div class="mode-switch" role="group" aria-label="타이포그래피 모드">
+          <button class="is-active" type="button" data-type-mode-button="user">사용자단</button>
+          <button type="button" data-type-mode-button="admin">관리자단</button>
+        </div>
+        <span class="version">v0.1.0</span>
+        <button class="menu-button" type="button" aria-label="메뉴 열기" aria-expanded="false">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <aside class="sidebar" aria-label="디자인 시스템 메뉴">
+    <nav>
+      <section class="nav-group">
+        <p class="nav-group__title">기초 스타일</p>
+        <ul class="nav-list">
+          <li class="nav-tree">
+            <button class="nav-link nav-link--toggle is-active" type="button" data-nav-toggle="typography"
+              aria-expanded="true" aria-controls="typography-subnav">
+              <span>Typography</span>
+              <span class="nav-link__chevron" aria-hidden="true"></span>
+            </button>
+            <ul class="subnav-list" id="typography-subnav">
+              <li><a class="subnav-link is-active" href="#font-size">Font Size</a></li>
+              <li><a class="subnav-link" href="#semantic">Semantic Type</a></li>
+              <li><a class="subnav-link" href="#font-weight">Font Weight</a></li>
+              <li><a class="subnav-link" href="#code">Code</a></li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+      <section class="nav-group">
+        <p class="nav-group__title">상태</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#color">Color</a></li>
+          <li><span class="nav-link is-disabled">Spacing <span class="soon">준비중</span></span></li>
+          <li><span class="nav-link is-disabled">Component <span class="soon">준비중</span></span></li>
+        </ul>
+      </section>
+    </nav>
+  </aside>
+
+  <main class="main" id="top">
+    <section class="hero">
+      <div class="breadcrumb">기초 스타일 / Typography</div>
+      <p class="mode-eyebrow"><span data-current-mode-label>사용자단</span> 기준</p>
+      <h1>Typography</h1>
+      <p class="hero__description">
+        폰트 크기 primitive는 <code>--ds-font-size-18: 1.125rem</code>처럼 px 기준 이름과 rem 값을 함께 사용합니다.
+        사용자단과 관리자단은 헤더의 모드 버튼으로 전환해 확인합니다.
+      </p>
+      <div class="hero__status">
+        <span class="status-chip">rem based</span>
+        <span class="status-chip">px named token</span>
+        <span class="status-chip">mode switch</span>
+      </div>
+    </section>
+
+    <div class="content">
+      <section class="section intro-grid" id="overview">
+        <div>
+          <p class="section-kicker">개요</p>
+          <h2 class="section-title">크기는 rem으로, 이름은 px 기준으로 관리합니다</h2>
+          <p class="section-description">
+            변수명은 실제 기준 크기가 바로 읽히는 <code>--ds-font-size-18</code> 방식을 사용합니다.
+            값은 <code>1.125rem</code>처럼 rem으로 저장해 접근성 설정과 브라우저 기본 글자 크기에 자연스럽게 반응하도록 했습니다.
+          </p>
+        </div>
+        <div class="summary-panel" aria-label="현재 모드 요약">
+          <div>
+            <span>현재 모드</span>
+            <strong data-current-mode-label>사용자단</strong>
+          </div>
+          <div data-mode-panel="user">
+            <span>기본 본문</span>
+            <strong>1rem</strong>
+          </div>
+          <div data-mode-panel="admin">
+            <span>기본 본문</span>
+            <strong>0.875rem</strong>
+          </div>
+          <div>
+            <span>토큰 예시</span>
+            <strong>size-18</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="color">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Color Generator</p>
+            <h2 class="section-title">Primary를 정하면 팔레트가 같이 생성됩니다</h2>
+          </div>
+          <p class="section-description">
+            Primary 색상을 선택하면 어울리는 secondary와 primary 톤, 그리고 primary의 온도를 살짝 반영한 gray 단계가 자동으로 만들어집니다.
+          </p>
+        </div>
+
+        <div class="color-generator">
+          <div class="color-control-panel">
+            <label class="color-picker-field">
+              <span>Primary</span>
+              <input type="color" value="#1d4ed8" data-primary-color />
+            </label>
+            <label class="text-field">
+              <span>Hex value</span>
+              <input type="text" value="#1d4ed8" maxlength="7" spellcheck="false" data-primary-hex />
+            </label>
+            <label class="color-picker-field">
+              <span>Secondary</span>
+              <input type="color" value="#d8a71d" data-secondary-color />
+            </label>
+            <label class="text-field">
+              <span>Hex value</span>
+              <input type="text" value="#d8a71d" maxlength="7" spellcheck="false" data-secondary-hex />
+            </label>
+            <label class="toggle-field">
+              <input type="checkbox" checked data-secondary-auto />
+              <span>Secondary 자동 추천</span>
+            </label>
+            <button class="copy-btn" type="button" data-copy-color-css>CSS 복사</button>
+          </div>
+
+          <div class="palette-summary">
+            <div class="palette-hero" data-palette-hero="primary">
+              <span>Primary</span>
+              <strong data-primary-preview>#1D4ED8</strong>
+            </div>
+            <div class="palette-hero" data-palette-hero="secondary">
+              <span>Secondary</span>
+              <strong data-secondary-preview>#D8A71D</strong>
+            </div>
+          </div>
+
+          <div class="palette-group">
+            <div class="palette-group__heading">
+              <h3>Primary scale</h3>
+              <span>primary-10 to primary-100</span>
+            </div>
+            <div class="swatch-grid" data-palette="primary"></div>
+          </div>
+
+          <div class="palette-group">
+            <div class="palette-group__heading">
+              <h3>Secondary scale</h3>
+              <span>secondary-10 to secondary-100</span>
+            </div>
+            <div class="swatch-grid" data-palette="secondary"></div>
+          </div>
+
+          <div class="palette-group">
+            <div class="palette-group__heading">
+              <h3>Gray scale</h3>
+              <span>gray-10 to gray-100</span>
+            </div>
+            <div class="swatch-grid" data-palette="gray"></div>
+          </div>
+
+          <pre class="code-block color-code-block"><button type="button" data-copy-color-css>복사</button><code data-color-css-output></code></pre>
+        </div>
+      </section>
+
+      <section class="section" id="font-size">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Font Size</p>
+            <h2 class="section-title">공통 크기 토큰</h2>
+          </div>
+          <p class="section-description">
+            primitive 토큰은 모든 화면군이 함께 참조합니다. 복사 버튼은 실제 CSS에서 사용할 수 있는 <code>var()</code> 값을 복사합니다.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="token-table">
+            <thead>
+              <tr>
+                <th scope="col">Token</th>
+                <th scope="col">CSS variable</th>
+                <th scope="col">Value</th>
+                <th scope="col">Px ref</th>
+                <th scope="col">Preview</th>
+                <th scope="col">Copy</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>font-size-12</td>
+                <td><code>--ds-font-size-12</code></td>
+                <td>0.75rem</td>
+                <td>12px</td>
+                <td><span class="preview-text" style="font-size:var(--ds-font-size-12)">가나다 Typography</span></td>
+                <td><button class="copy-btn" type="button" data-copy-value="var(--ds-font-size-12)">복사</button></td>
+              </tr>
+              <tr>
+                <td>font-size-14</td>
+                <td><code>--ds-font-size-14</code></td>
+                <td>0.875rem</td>
+                <td>14px</td>
+                <td><span class="preview-text" style="font-size:var(--ds-font-size-14)">가나다 Typography</span></td>
+                <td><button class="copy-btn" type="button" data-copy-value="var(--ds-font-size-14)">복사</button></td>
+              </tr>
+              <tr>
+                <td>font-size-16</td>
+                <td><code>--ds-font-size-16</code></td>
+                <td>1rem</td>
+                <td>16px</td>
+                <td><span class="preview-text" style="font-size:var(--ds-font-size-16)">가나다 Typography</span></td>
+                <td><button class="copy-btn" type="button" data-copy-value="var(--ds-font-size-16)">복사</button></td>
+              </tr>
+              <tr>
+                <td>font-size-18</td>
+                <td><code>--ds-font-size-18</code></td>
+                <td>1.125rem</td>
+                <td>18px</td>
+                <td><span class="preview-text" style="font-size:var(--ds-font-size-18)">가나다 Typography</span></td>
+                <td><button class="copy-btn" type="button" data-copy-value="var(--ds-font-size-18)">복사</button></td>
+              </tr>
+              <tr>
+                <td>font-size-20</td>
+                <td><code>--ds-font-size-20</code></td>
+                <td>1.25rem</td>
+                <td>20px</td>
+                <td><span class="preview-text" style="font-size:var(--ds-font-size-20)">가나다 Typography</span></td>
+                <td><button class="copy-btn" type="button" data-copy-value="var(--ds-font-size-20)">복사</button></td>
+              </tr>
+              <tr>
+                <td>font-size-24</td>
+                <td><code>--ds-font-size-24</code></td>
+                <td>1.5rem</td>
+                <td>24px</td>
+                <td><span class="preview-text" style="font-size:var(--ds-font-size-24)">가나다 Typography</span></td>
+                <td><button class="copy-btn" type="button" data-copy-value="var(--ds-font-size-24)">복사</button></td>
+              </tr>
+              <tr>
+                <td>font-size-28</td>
+                <td><code>--ds-font-size-28</code></td>
+                <td>1.75rem</td>
+                <td>28px</td>
+                <td><span class="preview-text" style="font-size:var(--ds-font-size-28)">가나다 Typography</span></td>
+                <td><button class="copy-btn" type="button" data-copy-value="var(--ds-font-size-28)">복사</button></td>
+              </tr>
+              <tr>
+                <td>font-size-32</td>
+                <td><code>--ds-font-size-32</code></td>
+                <td>2rem</td>
+                <td>32px</td>
+                <td><span class="preview-text" style="font-size:var(--ds-font-size-32)">가나다 Typography</span></td>
+                <td><button class="copy-btn" type="button" data-copy-value="var(--ds-font-size-32)">복사</button></td>
+              </tr>
+              <tr>
+                <td>font-size-36</td>
+                <td><code>--ds-font-size-36</code></td>
+                <td>2.25rem</td>
+                <td>36px</td>
+                <td><span class="preview-text" style="font-size:var(--ds-font-size-36)">가나다 Typography</span></td>
+                <td><button class="copy-btn" type="button" data-copy-value="var(--ds-font-size-36)">복사</button></td>
+              </tr>
+              <tr>
+                <td>font-size-40</td>
+                <td><code>--ds-font-size-40</code></td>
+                <td>2.5rem</td>
+                <td>40px</td>
+                <td><span class="preview-text" style="font-size:var(--ds-font-size-40)">가나다 Typography</span></td>
+                <td><button class="copy-btn" type="button" data-copy-value="var(--ds-font-size-40)">복사</button></td>
+              </tr>
+              <tr>
+                <td>font-size-48</td>
+                <td><code>--ds-font-size-48</code></td>
+                <td>3rem</td>
+                <td>48px</td>
+                <td><span class="preview-text" style="font-size:var(--ds-font-size-48)">가나다 Typography</span></td>
+                <td><button class="copy-btn" type="button" data-copy-value="var(--ds-font-size-48)">복사</button></td>
+              </tr>
+              <tr>
+                <td>font-size-68</td>
+                <td><code>--ds-font-size-68</code></td>
+                <td>4.25rem</td>
+                <td>68px</td>
+                <td><span class="preview-text preview-text--large" style="font-size:var(--ds-font-size-68)">가나다</span></td>
+                <td><button class="copy-btn" type="button" data-copy-value="var(--ds-font-size-68)">복사</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="semantic">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Semantic Type</p>
+            <h2 class="section-title"><span data-current-mode-label>사용자단</span> 역할 토큰</h2>
+          </div>
+          <div class="viewport-switch" data-mode-panel="user" aria-label="미리보기 화면 크기">
+            <button class="is-active" type="button" data-viewport="desktop" aria-pressed="true">PC</button>
+            <button type="button" data-viewport="tablet" aria-pressed="false">Tablet</button>
+            <button type="button" data-viewport="mobile" aria-pressed="false">Mobile</button>
+          </div>
+        </div>
+
+        <div class="mode-note">
+          <code>&lt;html data-type-mode="<span data-current-mode-value>user</span>"&gt;</code>
+          <span>현재 모드에 맞는 역할 토큰만 표시합니다.</span>
+        </div>
+
+        <div class="specimen" data-mode-panel="user">
+          <div class="specimen__toolbar">
+            <span>사용자단 기준</span>
+            <span>Size / Weight / Line-height</span>
+          </div>
+          <div class="specimen__canvas">
+            <div class="type-row">
+              <span class="type-row__name">Display 1</span>
+              <p class="type-row__sample ds-display-1 font-weight-bold">미래를 여는 교육</p>
+              <code>.ds-display-1</code>
+              <span class="type-row__meta">68 / 700 / 1.2</span>
+              <button class="copy-btn" type="button" data-copy-value="ds-display-1 font-weight-bold">복사</button>
+            </div>
+            <div class="type-row">
+              <span class="type-row__name">Display 2</span>
+              <p class="type-row__sample ds-display-2 font-weight-bold">함께 성장하는 배움</p>
+              <code>.ds-display-2</code>
+              <span class="type-row__meta">40 / 700 / 1.25</span>
+              <button class="copy-btn" type="button" data-copy-value="ds-display-2 font-weight-bold">복사</button>
+            </div>
+            <div class="type-row">
+              <span class="type-row__name">Heading 1</span>
+              <p class="type-row__sample ds-heading-1 font-weight-bold">페이지 제목</p>
+              <code>.ds-heading-1</code>
+              <span class="type-row__meta">32 / 700 / 1.3</span>
+              <button class="copy-btn" type="button" data-copy-value="ds-heading-1 font-weight-bold">복사</button>
+            </div>
+            <div class="type-row">
+              <span class="type-row__name">Heading 2</span>
+              <p class="type-row__sample ds-heading-2 font-weight-bold">섹션 제목</p>
+              <code>.ds-heading-2</code>
+              <span class="type-row__meta">28 / 700 / 1.35</span>
+              <button class="copy-btn" type="button" data-copy-value="ds-heading-2 font-weight-bold">복사</button>
+            </div>
+            <div class="type-row">
+              <span class="type-row__name">Heading 3</span>
+              <p class="type-row__sample ds-heading-3 font-weight-semibold">그룹 제목</p>
+              <code>.ds-heading-3</code>
+              <span class="type-row__meta">24 / 600 / 1.4</span>
+              <button class="copy-btn" type="button" data-copy-value="ds-heading-3 font-weight-semibold">복사</button>
+            </div>
+            <div class="type-row">
+              <span class="type-row__name">Body Medium</span>
+              <p class="type-row__sample ds-body-md font-weight-regular">가장 보편적인 본문과 입력 항목에 사용합니다.</p>
+              <code>.ds-body-md</code>
+              <span class="type-row__meta">16 / 400 / 1.6</span>
+              <button class="copy-btn" type="button" data-copy-value="ds-body-md font-weight-regular">복사</button>
+            </div>
+            <div class="type-row">
+              <span class="type-row__name">Caption</span>
+              <p class="type-row__sample ds-caption font-weight-regular">날짜, 상태, 마지막 보조 정보</p>
+              <code>.ds-caption</code>
+              <span class="type-row__meta">12 / 400 / 1.4</span>
+              <button class="copy-btn" type="button" data-copy-value="ds-caption font-weight-regular">복사</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap" data-mode-panel="admin">
+          <table class="token-table">
+            <thead>
+              <tr>
+                <th scope="col">Role</th>
+                <th scope="col">Class</th>
+                <th scope="col">Value</th>
+                <th scope="col">Px ref</th>
+                <th scope="col">Weight</th>
+                <th scope="col">Usage</th>
+                <th scope="col">Copy</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Page Title</td>
+                <td><code>.ds-admin-page-title</code></td>
+                <td>1.5rem</td>
+                <td>24px</td>
+                <td>700</td>
+                <td>관리자 페이지 제목</td>
+                <td><button class="copy-btn" type="button" data-copy-value="ds-admin-page-title font-weight-bold">복사</button></td>
+              </tr>
+              <tr>
+                <td>Section Title</td>
+                <td><code>.ds-admin-section-title</code></td>
+                <td>1.25rem</td>
+                <td>20px</td>
+                <td>600</td>
+                <td>주요 영역 제목</td>
+                <td><button class="copy-btn" type="button" data-copy-value="ds-admin-section-title font-weight-semibold">복사</button></td>
+              </tr>
+              <tr>
+                <td>Group Title</td>
+                <td><code>.ds-admin-group-title</code></td>
+                <td>1rem</td>
+                <td>16px</td>
+                <td>600</td>
+                <td>필터, 카드, 폼 그룹 제목</td>
+                <td><button class="copy-btn" type="button" data-copy-value="ds-admin-group-title font-weight-semibold">복사</button></td>
+              </tr>
+              <tr>
+                <td>Body</td>
+                <td><code>.ds-admin-body</code></td>
+                <td>0.875rem</td>
+                <td>14px</td>
+                <td>400</td>
+                <td>표, 입력값, 일반 본문</td>
+                <td><button class="copy-btn" type="button" data-copy-value="ds-admin-body font-weight-regular">복사</button></td>
+              </tr>
+              <tr>
+                <td>Description</td>
+                <td><code>.ds-admin-description</code></td>
+                <td>1rem</td>
+                <td>16px</td>
+                <td>400</td>
+                <td>안내 문장</td>
+                <td><button class="copy-btn" type="button" data-copy-value="ds-admin-description font-weight-regular">복사</button></td>
+              </tr>
+              <tr>
+                <td>Label</td>
+                <td><code>.ds-admin-label</code></td>
+                <td>0.875rem</td>
+                <td>14px</td>
+                <td>500</td>
+                <td>폼 라벨, 테이블 헤더</td>
+                <td><button class="copy-btn" type="button" data-copy-value="ds-admin-label font-weight-medium">복사</button></td>
+              </tr>
+              <tr>
+                <td>Caption</td>
+                <td><code>.ds-admin-caption</code></td>
+                <td>0.75rem</td>
+                <td>12px</td>
+                <td>400</td>
+                <td>날짜, 보조 메타 정보</td>
+                <td><button class="copy-btn" type="button" data-copy-value="ds-admin-caption font-weight-regular">복사</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="font-weight">
+        <p class="section-kicker">Font Weight</p>
+        <h2 class="section-title">굵기 토큰</h2>
+        <div class="table-wrap">
+          <table class="token-table">
+            <thead>
+              <tr>
+                <th scope="col">Class</th>
+                <th scope="col">Weight</th>
+                <th scope="col">Preview</th>
+                <th scope="col">Copy</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>.font-weight-bold</code></td>
+                <td>700</td>
+                <td class="font-weight-bold">굵은 제목</td>
+                <td><button class="copy-btn" type="button" data-copy-value="font-weight-bold">복사</button></td>
+              </tr>
+              <tr>
+                <td><code>.font-weight-semibold</code></td>
+                <td>600</td>
+                <td class="font-weight-semibold">강조 제목</td>
+                <td><button class="copy-btn" type="button" data-copy-value="font-weight-semibold">복사</button></td>
+              </tr>
+              <tr>
+                <td><code>.font-weight-medium</code></td>
+                <td>500</td>
+                <td class="font-weight-medium">라벨 텍스트</td>
+                <td><button class="copy-btn" type="button" data-copy-value="font-weight-medium">복사</button></td>
+              </tr>
+              <tr>
+                <td><code>.font-weight-regular</code></td>
+                <td>400</td>
+                <td class="font-weight-regular">일반 본문</td>
+                <td><button class="copy-btn" type="button" data-copy-value="font-weight-regular">복사</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="code">
+        <p class="section-kicker">Code</p>
+        <h2 class="section-title">사용 예제</h2>
+        <p class="section-description">
+          primitive 토큰은 px 기준 이름을 사용하고, semantic 토큰은 primitive를 참조합니다.
+        </p>
+        <pre class="code-block"><button type="button" data-copy-block>복사</button><code>:root {
+  --ds-font-size-18: 1.125rem;
+  --ds-body-lg-size: var(--ds-font-size-18);
+}
+
+&lt;html lang="ko" data-type-mode="user"&gt;
+
+document.documentElement.dataset.typeMode = "admin";</code></pre>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" role="status" aria-live="polite" hidden>복사했습니다</div>
+  <script src="./app.js"></script>
+</body>
+
+</html>
