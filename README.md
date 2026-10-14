@@ -4,6 +4,14 @@ JSP와 React에서 함께 사용할 수 있는 프레임워크 독립형 디자�
 
 ## 실행
 
+공통 코드 블록은 `styles.css`와 `app.js`를 연결한 페이지에서 아래 구조로 재사용합니다.
+`data-code-collapsible`을 추가하면 펼치기·접기와 상단 복사 도구가 자동 생성됩니다.
+접힌 상태에서는 내부 스크롤을 사용하며, 복사는 항상 전체 코드에 적용됩니다.
+
+```html
+<pre class="code-block" data-code-collapsible><button type="button" data-copy-block>복사</button><code>/* CSS 코드 */</code></pre>
+```
+
 정적 파일이므로 `index.html`을 직접 열거나 로컬 정적 서버로 실행합니다.
 
 ```sh

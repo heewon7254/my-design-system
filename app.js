@@ -1,4 +1,8 @@
 const root = document.documentElement;
+const spacingScale = document.querySelector('[data-spacing-scale]');
+if (spacingScale) {
+  spacingScale.innerHTML = [0, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64].map(size => `<div class="spacing-scale-row"><code>--ds-space-${size}</code><span>${size}px / ${size / 16}rem</span><span class="spacing-scale-track"><i style="width:var(--ds-space-${size})"></i></span><button class="studio-button" type="button" data-copy-value="var(--ds-space-${size})" aria-label="간격 ${size}px 토큰 복사">복사</button></div>`).join('');
+}
 const menuButton = document.querySelector('.menu-button');
 const sidebar = document.querySelector('.sidebar');
 const toast = document.querySelector('.toast');
@@ -6,7 +10,7 @@ const typographyToggle = document.querySelector('[data-nav-toggle="typography"]'
 const typographySubnav = document.querySelector('#typography-subnav');
 const colorToggle = document.querySelector('[data-nav-toggle="color"]');
 const colorSubnav = document.querySelector('#color-subnav');
-const colorSectionIds = ['color-selection', 'color-templates', 'color-preview', 'status-colors'];
+const colorSectionIds = ['color-selection', 'color-templates', 'color-preview', 'color-tokens', 'status-colors'];
 const statusDefinitions = {
   danger: { label: '위험', icon: '×', usage: '오류·실패·삭제 등 위험한 행동', sample: '입력 내용을 다시 확인하세요.' },
   success: { label: '성공', icon: '✓', usage: '완료·저장·정상 처리', sample: '변경사항이 저장되었습니다.' },
@@ -20,14 +24,59 @@ const statusColors = Object.fromEntries(Object.entries(statusDefinitions).map(([
   background: fixedTokenStyle.getPropertyValue(`--ds-status-${key}-bg`).trim().toUpperCase(),
 }]));
 const statusGrid = document.querySelector('[data-status-grid]');
+const statusSteps = [0, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 100];
+const statusPalettes = {
+  danger: ['#FFFFFF', '#FEF2F2', '#FEE2E2', '#FECACA', '#FCA5A5', '#F87171', '#DC2626', '#B91C1C', '#991B1B', '#7F1D1D', '#450A0A', '#280606', '#000000'],
+  success: ['#FFFFFF', '#F0FDF4', '#DCFCE7', '#BBF7D0', '#86EFAC', '#4ADE80', '#16A34A', '#166534', '#14532D', '#103F24', '#052E16', '#031B0D', '#000000'],
+  info: ['#FFFFFF', '#EFF6FF', '#DBEAFE', '#BFDBFE', '#93C5FD', '#60A5FA', '#2563EB', '#1D4ED8', '#1E40AF', '#1E3A8A', '#172554', '#0D1633', '#000000'],
+  warning: ['#FFFFFF', '#FFFBEB', '#FEF3C7', '#FDE68A', '#FCD34D', '#FBBF24', '#D97706', '#92400E', '#78350F', '#63300E', '#451A03', '#291002', '#000000'],
+};
+const statusIconPaths = {
+  danger: '<path d="m8 8 8 8M16 8l-8 8"/>',
+  success: '<path d="m7 12 3 3 7-7"/>',
+  info: '<path d="M12 11v6M12 7h.01"/>',
+  warning: '<path d="M12 7v6M12 17h.01"/>',
+};
+function statusIcon(key) {
+  return `<svg class="status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/>${statusIconPaths[key]}</svg>`;
+}
+function statusContrast(hex, foreground) {
+  const luminance = (color) => {
+    const rgb = color.match(/[a-f\d]{2}/gi).map(value => parseInt(value, 16) / 255).map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+  };
+  const a = luminance(hex), b = luminance(foreground);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
 if (statusGrid) {
+  const statusCss = ['  /* 1. 단계별 상태 팔레트: 0 → 100은 밝은 색 → 어두운 색, 50은 기준색입니다. */'];
+  const statusMappings = ['  /* 2. 역할별 오버라이드: 위 팔레트를 참조해 아이콘·텍스트·배경·테두리에 적용합니다. */'];
+  Object.entries(statusPalettes).forEach(([key, colors]) => {
+    statusCss.push('', `  /* ${statusDefinitions[key].label} (${key}): ${statusDefinitions[key].usage} */`);
+    colors.forEach((color, index) => {
+      root.style.setProperty(`--ds-${key}-${statusSteps[index]}`, color);
+      statusCss.push(`  --ds-${key}-${statusSteps[index]}: ${color};`);
+    });
+    statusMappings.push('', `  /* ${statusDefinitions[key].label} (${key}) */`);
+    [['icon', 50, '아이콘: 기준색'], ['text', 60, '텍스트: 어두운 색'], ['bg', 5, '배경: 연한 색'], ['border', 10, '테두리: 옅은 구분색']].forEach(([role, step, note]) => {
+      root.style.setProperty(`--ds-status-${key}-${role}`, `var(--ds-${key}-${step})`);
+      statusMappings.push(`  /* ${note} */`, `  --ds-status-${key}-${role}: var(--ds-${key}-${step});`);
+    });
+    statusMappings.push('  /* 기본 상태색: 텍스트 역할을 참조하는 공통 별칭 */', `  --ds-status-${key}: var(--ds-status-${key}-text);`);
+  });
   statusGrid.innerHTML = Object.entries(statusColors).map(([key, status]) => `<article class="status-card">
-    <h3>${status.label}</h3><p>${status.usage}</p>
-    <div class="status-example" style="color:var(--ds-status-${key});background:var(--ds-status-${key}-bg)"><span aria-hidden="true">${status.icon}</span>${status.sample}</div>
-    <dl><div><dt>텍스트·아이콘</dt><dd><span class="status-dot" style="background:var(--ds-status-${key})"></span>${status.color}</dd></div><div><dt>배경</dt><dd><span class="status-dot" style="background:var(--ds-status-${key}-bg)"></span>${status.background}</dd></div></dl>
+    <h3>${status.label} <span class="status-name">${key}</span></h3><p>${status.usage}</p>
+    <div class="status-palette-panel"><div class="status-palette">${statusPalettes[key].map((hex, index) => {
+      const foreground = statusContrast(hex, '#FFFFFF') > statusContrast(hex, '#000000') ? '#FFFFFF' : '#000000';
+      const ratio = statusContrast(hex, foreground);
+      return `<div class="status-swatch${statusSteps[index] === 50 ? ' is-base' : ''}" style="background:${hex};color:${foreground}" title="${key}-${statusSteps[index]} · ${hex}"><strong>${statusSteps[index]}</strong><span>${ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : '—'}</span><small>${hex}</small>${statusSteps[index] === 50 ? '<em>base</em>' : ''}</div>`;
+    }).join('')}</div><p class="status-palette-note">0 → 100 · 50 = 기준색 · AA / AAA는 각 칸에 표시된 글자색의 대비 기준</p></div>
+    <h4>기본 모드 · 팔레트에서 역할별 색상 조합</h4>
+    <div class="status-preview-panel"><div class="status-example" style="color:var(--ds-status-${key}-text);background:var(--ds-status-${key}-bg);border:1px solid var(--ds-status-${key}-border)"><span class="status-icon-slot" style="color:var(--ds-status-${key}-icon)"><b class="status-marker">1</b>${statusIcon(key)}</span><div><strong><span class="status-inline-marker">2</span>${status.label} 메시지</strong><p>${status.sample}</p></div><span class="status-surface-markers"><b class="status-marker">3</b><b class="status-marker">4</b></span></div></div>
+    <dl>${[['아이콘', 'icon', 50], ['텍스트', 'text', 60], ['배경', 'bg', 5], ['테두리', 'border', 10]].map(([label, role, step], index) => `<div><dt><b class="status-marker">${index + 1}</b>${label}</dt><dd><span class="status-dot" style="background:var(--ds-${key}-${step})"></span><code>${key}-${step}</code><span>${statusPalettes[key][statusSteps.indexOf(step)]}</span></dd></div>`).join('')}</dl>
     <code>--ds-status-${key}</code>
   </article>`).join('');
-  document.querySelector('[data-status-css]').textContent = ':root {\n' + Object.entries(statusColors).map(([key, status]) => `  --ds-status-${key}: ${status.color};\n  --ds-status-${key}-bg: ${status.background};`).join('\n') + '\n}';
+  document.querySelector('[data-status-css]').textContent = ':root {\n' + statusCss.join('\n') + '\n}\n\n:root {\n' + statusMappings.join('\n') + '\n}';
 }
 const paletteSteps = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 const paletteLightness = [97, 92, 84, 74, 62, 48, 38, 30, 23, 17];
@@ -200,11 +249,21 @@ async function copyText(text, button) {
     textarea.remove();
   }
 
-  const originalText = button?.textContent;
-  if (button) button.textContent = '완료';
+  const originalContent = button?.innerHTML;
+  if (button?.classList.contains('code-copy-button')) {
+    button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+    button.setAttribute('aria-label', '복사 완료');
+    button.dataset.tooltip = '복사 완료';
+  } else if (button) button.textContent = '완료';
   showToast();
   window.setTimeout(() => {
-    if (button) button.textContent = originalText;
+    if (button) {
+      button.innerHTML = originalContent;
+      if (button.classList.contains('code-copy-button')) {
+        button.setAttribute('aria-label', '코드 복사');
+        button.dataset.tooltip = '코드 복사';
+      }
+    }
   }, 1200);
 }
 
@@ -244,18 +303,21 @@ function setTypeMode(mode) {
 }
 
 function setActiveSubnav(id) {
-  const navigationId = ['color', 'color-selection', 'color-templates', 'color-preview'].includes(id) ? 'color-selection' : id;
+  const navigationId = ['color', 'color-selection', 'color-templates', 'color-preview', 'color-tokens'].includes(id) ? 'color-selection' : id;
   const isTypography = ['font-size', 'semantic', 'font-weight', 'code'].includes(id);
   typographyToggle?.classList.toggle('is-active', isTypography);
   colorToggle?.classList.toggle('is-active', id === 'color' || colorSectionIds.includes(id));
   document.querySelectorAll('.nav-link[href^="#"], .subnav-link[href^="#"]').forEach((link) => {
-    link.classList.toggle('is-active', link.getAttribute('href') === `#${navigationId}`);
+    const active = link.getAttribute('href') === `#${navigationId}`;
+    link.classList.toggle('is-active', active);
+    if (active) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
   });
 }
 
 function showPageFromHash() {
   const id = window.location.hash.slice(1);
-  const page = id === 'color' || colorSectionIds.includes(id) ? 'color' : 'typography';
+  const page = id === 'spacing' ? 'spacing' : id === 'color' || colorSectionIds.includes(id) ? 'color' : 'typography';
   const changed = root.dataset.activePage !== page;
   root.dataset.activePage = page;
 
@@ -263,10 +325,10 @@ function showPageFromHash() {
     element.hidden = element.dataset.page !== page;
   });
   document.querySelectorAll('.content > .section').forEach((section) => {
-    section.hidden = (section.id === 'color' ? 'color' : 'typography') !== page;
+    section.hidden = (section.dataset.page || (section.id === 'color' ? 'color' : 'typography')) !== page;
   });
-  document.querySelector('.mode-switch').hidden = page === 'color';
-  document.title = `My Design System - ${page === 'color' ? 'Color' : 'Typography'}`;
+  document.querySelector('.mode-switch').hidden = page !== 'typography';
+  document.title = `My Design System - ${page === 'spacing' ? 'Spacing' : page === 'color' ? 'Color' : 'Typography'}`;
 
   if (changed && page === 'typography') {
     typographyToggle.setAttribute('aria-expanded', 'true');
@@ -276,7 +338,7 @@ function showPageFromHash() {
     colorToggle.setAttribute('aria-expanded', 'true');
     colorSubnav.hidden = false;
   }
-  setActiveSubnav(page === 'color' ? (colorSectionIds.includes(id) ? id : 'color-selection') : (['font-size', 'semantic', 'font-weight', 'code'].includes(id) ? id : 'font-size'));
+  setActiveSubnav(page === 'spacing' ? 'spacing' : page === 'color' ? (colorSectionIds.includes(id) ? id : 'color-selection') : (['font-size', 'semantic', 'font-weight', 'code'].includes(id) ? id : 'font-size'));
   updatePreviewMetrics();
 
   const target = document.getElementById(id);
@@ -285,25 +347,38 @@ function showPageFromHash() {
   } else {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
+  scheduleActiveSectionUpdate();
 }
 
 window.addEventListener('hashchange', showPageFromHash);
 
-const sectionObserver = new IntersectionObserver((entries) => {
-  const visible = entries
-    .filter((entry) => entry.isIntersecting && !entry.target.hidden && !entry.target.closest('.section')?.hidden)
-    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-  if (visible) setActiveSubnav(visible.target.id);
-}, {
-  rootMargin: '-25% 0px -60% 0px',
-  threshold: [0.1, 0.4, 0.7],
-});
-
-[...colorSectionIds, 'font-size', 'semantic', 'font-weight', 'code'].forEach((id) => {
-  const section = document.getElementById(id);
-  if (section) sectionObserver.observe(section);
-});
+let activeSectionFrame = null;
+function updateActiveSection() {
+  activeSectionFrame = null;
+  const ids = root.dataset.activePage === 'spacing' ? ['spacing'] : root.dataset.activePage === 'color'
+    ? ['color-selection', 'color-tokens', 'status-colors']
+    : ['font-size', 'semantic', 'font-weight', 'code'];
+  const sections = ids.map(id => document.getElementById(id)).filter(section => section && section.getClientRects().length);
+  if (!sections.length) return;
+  const headerBottom = document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0;
+  const readingLine = Math.max(0, headerBottom) + 80;
+  let active = sections[0];
+  for (const section of sections) {
+    if (section.getBoundingClientRect().top <= readingLine) active = section;
+  }
+  // The last short section may never reach the reading line before the page ends.
+  const scrollingElement = document.scrollingElement;
+  if (scrollingElement.scrollHeight > window.innerHeight && window.scrollY + window.innerHeight >= scrollingElement.scrollHeight - 2) {
+    active = sections[sections.length - 1];
+  }
+  setActiveSubnav(active.id);
+}
+function scheduleActiveSectionUpdate() {
+  if (activeSectionFrame === null) activeSectionFrame = requestAnimationFrame(updateActiveSection);
+}
+window.addEventListener('scroll', scheduleActiveSectionUpdate, { passive: true });
+window.addEventListener('resize', scheduleActiveSectionUpdate);
+new ResizeObserver(scheduleActiveSectionUpdate).observe(document.querySelector('.content'));
 
 document.querySelectorAll('[data-type-mode-button]').forEach((button) => {
   button.addEventListener('click', () => setTypeMode(button.dataset.typeModeButton));
@@ -328,9 +403,42 @@ document.querySelectorAll('[data-copy-value]').forEach((button) => {
   button.addEventListener('click', () => copyText(button.dataset.copyValue, button));
 });
 
-document.querySelectorAll('[data-copy-block]').forEach((button) => {
+document.querySelectorAll('[data-copy-block]').forEach((button, index) => {
+  const block = button.parentElement;
+  const shell = document.createElement('div');
+  shell.className = 'code-shell';
+  block.before(shell);
+  shell.append(block, button);
+  if (block.hasAttribute('data-code-collapsible')) {
+    const toolbar = document.createElement('div');
+    toolbar.className = 'code-toolbar';
+    shell.classList.add('code-shell--collapsible');
+    shell.prepend(toolbar);
+    block.id ||= `code-block-${index + 1}`;
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'studio-button code-expand-button';
+    toggle.textContent = '펼치기';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-controls', block.id);
+    toggle.addEventListener('click', () => {
+      const expanded = toggle.getAttribute('aria-expanded') !== 'true';
+      if (!expanded) {
+        if (shell.getBoundingClientRect().top < 0) shell.scrollIntoView({ behavior: 'instant', block: 'start' });
+        block.scrollTop = 0;
+      }
+      block.classList.toggle('is-expanded', expanded);
+      toggle.setAttribute('aria-expanded', String(expanded));
+      toggle.textContent = expanded ? '접기' : '펼치기';
+    });
+    toolbar.append(toggle, button);
+  }
+  button.classList.add('code-copy-button');
+  button.setAttribute('aria-label', '코드 복사');
+  button.dataset.tooltip = '코드 복사';
+  button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
   button.addEventListener('click', () => {
-    const code = button.parentElement.querySelector('code')?.textContent ?? '';
+    const code = button.closest('.code-shell').querySelector('code')?.textContent ?? '';
     copyText(code, button);
   });
 });

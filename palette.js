@@ -5,7 +5,7 @@
   const presets = [
     { name: '차분한 조합', note: '가까운 색상과 낮은 채도로 편안하게', offset: 28, saturation: 32 },
     { name: '균형 잡힌 조합', note: '보조색과 작은 포인트로 균형 있게', offset: 160, saturation: 48 },
-    { name: '선명한 조합', note: '뚜렷한 포인트를 작은 영역에 사용', offset: 120, saturation: 76 },
+    { name: '선명한 조합', note: '뚜렷한 포인트는 작은 영역에 사용', offset: 120, saturation: 76 },
     { name: '톤을 맞춘 조합', note: '같은 계열의 밝기 차이로 정돈되게', offset: 8, saturation: 24 },
   ];
   let state = { colors: [
@@ -26,8 +26,8 @@
   const hsl = hex => rgbToHsl(hexToRgb(hex));
   const tone = (hex, s, l) => hslToHex({ h: hsl(hex).h, s, l });
   function pinIcon(locked) {
-    const pin = '<path d="M16 3 21 8l-4 1-3 5 1 3-3 3-3-5-5-3 3-3 3 1 5-3z"/><path d="m9 15-6 6"/>';
-    return `<svg class="pin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pin}${locked ? '' : '<path d="m3 3 18 18"/>'}</svg>`;
+    const shackle = locked ? '<path d="M8 11V7a4 4 0 0 1 8 0v4"/>' : '<path d="M8 11V7a4 4 0 0 1 7.5-2"/>';
+    return `<svg class="pin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/>${shackle}<path d="M12 15v2"/></svg>`;
   }
   function luminance(hex) {
     const { r, g, b } = hexToRgb(hex);
@@ -104,23 +104,18 @@
     const colors = templates[state.selected];
     const assignments = roles(colors);
     query('[data-add-color]').disabled = state.colors.length === 6;
+    query('[data-add-color]').textContent = `+ 색상 추가 (${state.colors.length}/6)`;
+    const scales = templateScales(colors).filter(scale => !scale.gray);
     query('[data-seed-grid]').innerHTML = state.colors.map((c, i) => `
       <div class="seed-card ${c.locked ? 'is-locked' : ''}">
-        <div class="seed-card__top"><strong>${i === 0 ? 'Primary' : i === 1 ? 'Secondary' : `Color ${i + 1}`}</strong><button type="button" class="seed-lock" data-lock="${i}" aria-pressed="${c.locked}" aria-label="색상 ${i + 1} ${c.locked ? '고정 해제' : '고정하기'}">${pinIcon(c.locked)}<span>${c.locked ? '고정 해제' : '고정하기'}</span></button></div>
-        <input class="seed-picker" type="color" value="${colors[i]}" data-seed-color="${i}" aria-label="색상 ${i + 1} 선택" />
-        <input class="seed-hex" value="${colors[i]}" maxlength="7" data-seed-hex="${i}" aria-label="색상 ${i + 1} HEX" spellcheck="false" />
-        <button type="button" class="seed-remove" data-remove="${i}" ${state.colors.length <= 2 ? 'disabled' : ''}>삭제</button>
-        <p class="seed-usage">${roleDescription(assignments[i])}</p>
+        <div class="seed-card__top"><strong>${assignments[i].role}</strong><button type="button" class="seed-lock" data-lock="${i}" aria-pressed="${c.locked}" aria-label="색상 ${i + 1}: ${c.locked ? '고정 중, 클릭하여 고정 해제' : '고정 해제 상태, 클릭하여 고정'}" title="${c.locked ? '클릭하여 고정 해제' : '클릭하여 고정'}">${pinIcon(c.locked)}<span>${c.locked ? '고정 중' : '고정 해제'}</span></button></div>
+        <div class="seed-color-row">
+          <input class="seed-picker" type="color" value="${colors[i]}" data-seed-color="${i}" aria-label="색상 ${i + 1} 선택" title="클릭하여 색상 변경" />
+          <label class="seed-hex-field"><span>HEX</span><input class="seed-hex" value="${colors[i]}" maxlength="7" data-seed-hex="${i}" aria-label="색상 ${i + 1} HEX" spellcheck="false" /></label>
+          <button type="button" class="seed-remove" data-remove="${i}" aria-label="색상 ${i + 1} 삭제" ${state.colors.length <= 2 ? 'disabled' : ''}>삭제</button>
+        </div>
+        <p class="seed-token">선택한 단계: <code>ds-${scales[i].name}-60</code></p>
       </div>`).join('');
-  }
-  function roleDescription(color) {
-    const guide = { Primary: '주요 버튼·선택된 메뉴에 사용합니다.',
-      Secondary: '보조 그래픽·차트에 사용합니다. 보조 버튼은 Primary 계열의 테두리·텍스트를 씁니다.',
-      Surface: '페이지·카드 배경에 사용합니다.',
-      Text: '제목·본문에 사용합니다. 대비가 부족하면 어두운 파생색을 적용합니다.' };
-    return guide[color.role] || (hsl(color.hex).s >= 65
-      ? '강한 강조색은 배지·아이콘에 작게 사용합니다. 넓은 배경에는 연한 파생색을 씁니다.'
-      : '배지·보조 그래픽에 사용합니다. 넓은 배경에는 연한 파생색을 씁니다.');
   }
   function colorFamily(hex) {
     const { h, s } = hsl(hex);
@@ -172,28 +167,54 @@
     const tokens = semanticTokens(colors, assignments);
     query('[data-template-grid]').innerHTML = templates.map((palette, i) => `
       <button type="button" class="template-card ${i === state.selected ? 'is-selected' : ''}" data-template="${i}" aria-pressed="${i === state.selected}">
-        <span class="template-card__heading"><strong>${presets[i].name}</strong><span>${i === state.selected ? '선택됨 ✓' : '적용하기'}</span></span>
+        <span class="template-card__heading">
+          <span class="template-card__intro"><span class="template-card__title"><strong>${presets[i].name}</strong>${i === state.selected ? '<span class="template-selected-label">선택됨 ✓</span>' : ''}</span><span class="template-description">${presets[i].note}</span></span>
+          <span class="template-apply-label">${i === state.selected ? '적용 중' : '적용하기'}</span>
+        </span>
         <span class="template-scales">${templateScales(palette).map(renderTemplateScale).join('')}</span>
-        <span class="template-description">${presets[i].note}</span>
       </button>`).join('');
     const preview = query('[data-ui-preview]');
+    if (preview) {
     Object.entries(tokens).forEach(([name, hex]) => preview.style.setProperty(`--ui-${name}`, hex));
     preview.innerHTML = `<div class="preview-sidebar"><strong>Workspace</strong><span class="preview-nav-active">대시보드</span><span>프로젝트</span><span>설정</span></div>
       <div class="preview-body"><div class="preview-toolbar"><div><span class="preview-eyebrow">MY PROJECT</span><h3>팀의 다음 아이디어</h3></div><span class="preview-badge">새 소식</span></div>
       <p>선택한 색상이 실제 화면에서 어떻게 어울리는지 확인하세요.</p><div class="preview-card"><div class="preview-card-heading"><strong>디자인 시스템 만들기</strong><span class="preview-accent-chip">진행 중</span></div><p>배경은 부드럽게, 중요한 행동은 또렷하게.</p><label>프로젝트 이름<input value="우리 팀 디자인 시스템" aria-label="미리보기 프로젝트 이름" /></label><div class="preview-buttons"><button type="button" class="preview-primary">프로젝트 만들기</button><button type="button" class="preview-secondary">자세히 보기</button><button type="button" class="preview-tertiary">나중에 하기</button></div><p class="preview-button-guide">Primary · 채움 / Secondary · 테두리 / Tertiary · 중립색</p></div>
       <div class="preview-statuses"><span class="preview-success">✓ 변경사항이 저장되었습니다</span><span class="preview-error">필수 항목을 확인하세요</span></div></div>`;
     query('[data-contrast-summary]').textContent = `실제 적용 대비 · Primary 버튼 ${contrast(tokens.primary, tokens['on-primary']).toFixed(2)}:1 · Secondary 버튼 ${contrast(tokens['button-outline'], tokens['button-outline-bg']).toFixed(2)}:1 · Tertiary 버튼 ${contrast(tokens['button-neutral-text'], tokens['button-neutral-bg']).toFixed(2)}:1 · 본문/배경 ${contrast(tokens.text, tokens.surface).toFixed(2)}:1 (일반 텍스트 기준 4.5:1)${tokens['button-outline'] !== tokens.primary ? ' · 밝은 Primary는 테두리·텍스트에 같은 색상 계열의 어두운 파생색을 적용합니다.' : ''}`;
+    }
     const scales = templateScales(colors);
-    query('[data-studio-scales]').innerHTML = scales.map(scale => `<div class="palette-group"><h3>${scale.name}${scale.gray ? ' · 자동 추가' : ` · ${assignments[scale.index].role}`}</h3><div class="swatch-grid">${scale.colors.map(s => `<div class="swatch" style="background:${s.hex};color:${ink(s.hex)}"><span class="swatch__name">${scale.name}-${s.step}${!scale.gray && s.step === 60 ? ' · 원본' : ''}</span><span class="swatch__hex">${s.hex}</span></div>`).join('')}</div></div>`).join('');
     const lines = [':root {'];
+    lines.push('  /* 선택한 조합의 원본 색상: 편집 순서대로 번호를 부여합니다. */');
     colors.forEach((hex, i) => lines.push(`  --ds-color-${i + 1}: ${hex};`));
-    scales.forEach(scale => scale.colors.forEach(s => lines.push(`  --ds-${scale.name}-${s.step}: ${s.hex};`)));
-    scales.filter(scale => !scale.gray).forEach(scale => scale.colors.forEach(s => lines.push(`  --ds-color-${scale.index + 1}-${s.step}: var(--ds-${scale.name}-${s.step});`)));
-    assignments.forEach(c => lines.push(`  --ds-role-${c.role.toLowerCase().replaceAll(' ', '-')}: var(--ds-color-${c.index + 1});`));
-    Object.entries(tokens).forEach(([name, hex]) => lines.push(`  --ds-ui-${name}: ${hex};`));
-    Object.entries(statusColors).forEach(([name, status]) => {
-      lines.push(`  --ds-status-${name}: ${status.color};`, `  --ds-status-${name}-bg: ${status.background};`);
+    scales.forEach(scale => {
+      lines.push('', `  /* ${scale.name} 팔레트: 10 → 100은 밝은 색 → 어두운 색.${scale.gray ? ' Gray는 자동 생성하는 중립색입니다.' : ' 60은 선택한 원본 색입니다.'} */`);
+      scale.colors.forEach(s => lines.push(`  --ds-${scale.name}-${s.step}: ${s.hex};`));
     });
+    lines.push('', '  /* 번호 기반 별칭: 색상 계열 이름이 바뀌어도 같은 번호로 단계 토큰을 참조합니다. */');
+    scales.filter(scale => !scale.gray).forEach(scale => scale.colors.forEach(s => lines.push(`  --ds-color-${scale.index + 1}-${s.step}: var(--ds-${scale.name}-${s.step});`)));
+    const roleNotes = { Primary: '주요 행동의 기준색', Secondary: '보조 그래픽·차트의 기준색', Surface: '배경의 기준색', Text: '제목·본문의 기준색' };
+    lines.push('', '  /* role은 선택한 원본 색에 역할을 연결합니다. ui는 실제 화면에 적용할 색입니다. */');
+    assignments.forEach(c => lines.push(`  /* ${c.role}: ${roleNotes[c.role] || '배지·아이콘·보조 그래픽의 강조 기준색'} */`, `  --ds-role-${c.role.toLowerCase().replaceAll(' ', '-')}: var(--ds-color-${c.index + 1});`));
+    const uiNotes = {
+      primary: '주요 버튼의 배경색', 'on-primary': 'Primary 배경 위의 글자·아이콘 색: 흰색과 검정 중 대비가 높은 색을 자동 선택',
+      secondary: '보조 그래픽·차트의 채움색', 'on-secondary': 'Secondary 배경 위의 글자·아이콘 색: 흰색과 검정 중 대비가 높은 색을 자동 선택',
+      'button-outline': '테두리형 보조 버튼의 글자·테두리 색: 흰 배경에서 대비가 부족하면 Primary를 어둡게 조정',
+      'button-outline-bg': '테두리형 보조 버튼의 배경색',
+      'button-neutral-bg': '중립색 버튼의 배경색', 'button-neutral-text': '중립색 버튼의 글자색',
+      accent: '배지·아이콘 등 작은 영역의 강조색', 'on-accent': 'Accent 배경 위의 글자·아이콘 색: 흰색과 검정 중 대비가 높은 색을 자동 선택',
+      surface: '페이지·카드 배경색: Surface 역할의 색 또는 Primary의 연한 파생색',
+      text: '제목·본문 색: 배경과 대비가 부족하면 어두운 파생색을 사용',
+      'text-muted': '보조 설명의 글자색: 배경과 대비를 확보한 파생색',
+      border: '구분선·입력창 테두리 색: 배경과 대비를 확보한 파생색',
+      'accent-soft': '강조 배지의 연한 배경색', 'accent-ink': '연한 강조 배경 위의 글자색',
+      success: '성공 상태의 글자·아이콘 색', 'success-soft': '성공 상태의 연한 배경색',
+      error: '오류 상태의 글자·아이콘 색', 'error-soft': '오류 상태의 연한 배경색',
+      info: '안내 상태의 글자·아이콘 색', 'info-soft': '안내 상태의 연한 배경색',
+      warning: '주의 상태의 글자·아이콘 색', 'warning-soft': '주의 상태의 연한 배경색',
+    };
+    lines.push('', '  /* on-*은 해당 색을 배경으로 사용할 때 그 위에 놓는 글자·아이콘 색입니다. */');
+    const statusUiNames = new Set(['success', 'success-soft', 'error', 'error-soft', 'info', 'info-soft', 'warning', 'warning-soft']);
+    Object.entries(tokens).filter(([name]) => !statusUiNames.has(name)).forEach(([name, hex]) => lines.push(`  /* ${uiNotes[name]} */`, `  --ds-ui-${name}: ${hex};`));
     lines.push('}');
     query('[data-studio-css]').textContent = lines.join('\n');
     localStorage.setItem(storageKey, JSON.stringify(state));
