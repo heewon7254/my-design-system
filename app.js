@@ -1,4 +1,12 @@
 const root = document.documentElement;
+const foundationPages = {
+  ...window.DS_DOCS?.routes,
+  'components-1': 'Components · 공통 핵심', 'components-2': 'Components · 사용자단 전용',
+  'components-3': 'Components · 관리자단 전용', 'components-4': 'Components · 공통 확장',
+  'components-5': 'Components · 관리자 데이터 확장', 'components-6': 'Components · 사용자단 탐색 확장',
+  elevation: 'Elevation & Shadow', border: 'Border & Radius',
+  layout: 'Layout & Grid', iconography: 'Iconography', motion: 'Motion & Animation',
+};
 const spacingScale = document.querySelector('[data-spacing-scale]');
 if (spacingScale) {
   spacingScale.innerHTML = [0, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64].map(size => `<div class="spacing-scale-row"><code>--ds-space-${size}</code><span>${size}px / ${size / 16}rem</span><span class="spacing-scale-track"><i style="width:var(--ds-space-${size})"></i></span><button class="studio-button" type="button" data-copy-value="var(--ds-space-${size})" aria-label="간격 ${size}px 토큰 복사">복사</button></div>`).join('');
@@ -59,7 +67,6 @@ if (statusGrid) {
     });
     statusMappings.push('', `  /* ${statusDefinitions[key].label} (${key}) */`);
     [['icon', 50, '아이콘: 기준색'], ['text', 60, '텍스트: 어두운 색'], ['bg', 5, '배경: 연한 색'], ['border', 10, '테두리: 옅은 구분색']].forEach(([role, step, note]) => {
-      root.style.setProperty(`--ds-status-${key}-${role}`, `var(--ds-${key}-${step})`);
       statusMappings.push(`  /* ${note} */`, `  --ds-status-${key}-${role}: var(--ds-${key}-${step});`);
     });
     statusMappings.push('  /* 기본 상태색: 텍스트 역할을 참조하는 공통 별칭 */', `  --ds-status-${key}: var(--ds-status-${key}-text);`);
@@ -97,6 +104,13 @@ document.querySelectorAll('.nav-link[href^="#"], .subnav-link[href^="#"]').forEa
     menuButton?.setAttribute('aria-expanded', 'false');
   });
 });
+
+document.querySelectorAll('[data-nav-group-toggle]').forEach(toggle => toggle.addEventListener('click', () => {
+  const subnav = document.getElementById(toggle.getAttribute('aria-controls'));
+  const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+  toggle.setAttribute('aria-expanded', String(!isExpanded));
+  subnav.hidden = isExpanded;
+}));
 
 document.querySelectorAll('[data-nav-toggle]').forEach(toggle => toggle.addEventListener('click', () => {
   const page = toggle.dataset.navToggle;
@@ -307,6 +321,7 @@ function setActiveSubnav(id) {
   const isTypography = ['font-size', 'semantic', 'font-weight', 'code'].includes(id);
   typographyToggle?.classList.toggle('is-active', isTypography);
   colorToggle?.classList.toggle('is-active', id === 'color' || colorSectionIds.includes(id));
+  document.querySelector('[data-nav-toggle="components-1"]')?.classList.toggle('is-active', id.startsWith('components-'));
   document.querySelectorAll('.nav-link[href^="#"], .subnav-link[href^="#"]').forEach((link) => {
     const active = link.getAttribute('href') === `#${navigationId}`;
     link.classList.toggle('is-active', active);
@@ -317,7 +332,7 @@ function setActiveSubnav(id) {
 
 function showPageFromHash() {
   const id = window.location.hash.slice(1);
-  const page = id === 'spacing' ? 'spacing' : id === 'color' || colorSectionIds.includes(id) ? 'color' : 'typography';
+  const page = Object.hasOwn(foundationPages, id) ? id : id === 'spacing' ? 'spacing' : id === 'color' || colorSectionIds.includes(id) ? 'color' : 'typography';
   const changed = root.dataset.activePage !== page;
   root.dataset.activePage = page;
 
@@ -328,7 +343,7 @@ function showPageFromHash() {
     section.hidden = (section.dataset.page || (section.id === 'color' ? 'color' : 'typography')) !== page;
   });
   document.querySelector('.mode-switch').hidden = page !== 'typography';
-  document.title = `My Design System - ${page === 'spacing' ? 'Spacing' : page === 'color' ? 'Color' : 'Typography'}`;
+  document.title = `My Design System - ${foundationPages[page] || (page === 'spacing' ? 'Spacing' : page === 'color' ? 'Color' : 'Typography')}`;
 
   if (changed && page === 'typography') {
     typographyToggle.setAttribute('aria-expanded', 'true');
@@ -338,11 +353,12 @@ function showPageFromHash() {
     colorToggle.setAttribute('aria-expanded', 'true');
     colorSubnav.hidden = false;
   }
-  setActiveSubnav(page === 'spacing' ? 'spacing' : page === 'color' ? (colorSectionIds.includes(id) ? id : 'color-selection') : (['font-size', 'semantic', 'font-weight', 'code'].includes(id) ? id : 'font-size'));
+  window.DS_DOCS?.onRoute?.();
+  setActiveSubnav(Object.hasOwn(foundationPages, page) ? page : page === 'spacing' ? 'spacing' : page === 'color' ? (colorSectionIds.includes(id) ? id : 'color-selection') : (['font-size', 'semantic', 'font-weight', 'code'].includes(id) ? id : 'font-size'));
   updatePreviewMetrics();
 
   const target = document.getElementById(id);
-  if (target && !target.hidden && id !== 'top' && id !== 'color') {
+  if (target && !target.hidden && id !== 'top' && id !== 'color' && !Object.hasOwn(foundationPages, id)) {
     target.scrollIntoView({ behavior: 'instant', block: 'start' });
   } else {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -355,7 +371,7 @@ window.addEventListener('hashchange', showPageFromHash);
 let activeSectionFrame = null;
 function updateActiveSection() {
   activeSectionFrame = null;
-  const ids = root.dataset.activePage === 'spacing' ? ['spacing'] : root.dataset.activePage === 'color'
+  const ids = Object.hasOwn(foundationPages, root.dataset.activePage) ? [root.dataset.activePage] : root.dataset.activePage === 'spacing' ? ['spacing'] : root.dataset.activePage === 'color'
     ? ['color-selection', 'color-tokens', 'status-colors']
     : ['font-size', 'semantic', 'font-weight', 'code'];
   const sections = ids.map(id => document.getElementById(id)).filter(section => section && section.getClientRects().length);
