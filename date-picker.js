@@ -59,7 +59,12 @@
             control.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();if(!control.classList.contains('flatpickr-disabled'))fp.changeMonth(delta);}});
           }
           calendar.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();returnFocus=true;fp.close();}},true);
-          calendar.addEventListener('focusout',()=>setTimeout(()=>{if(fp.isOpen&&!calendar.contains(document.activeElement)&&document.activeElement!==input&&document.activeElement!==trigger)fp.close();},0));
+          calendar.addEventListener('focusout',event=>setTimeout(()=>{
+            if(!fp.isOpen||calendar.contains(document.activeElement)||document.activeElement===input||document.activeElement===trigger)return;
+            // Redrawing a month removes the focused day. Keep keyboard focus in the popup.
+            if(document.activeElement===document.body&&!event.target.isConnected){(calendar.querySelector('.selected:not(.flatpickr-disabled)')||calendar.querySelector('.flatpickr-day:not(.prevMonthDay):not(.flatpickr-disabled)'))?.focus();return;}
+            fp.close();
+          },0));
           reflect(fp);
         },
         onOpen:(_,__,fp)=>{
@@ -86,11 +91,12 @@
         if(e.isComposing||e.keyCode===229)return;
         if(e.key==='Enter'&&!validate()){e.preventDefault();e.stopImmediatePropagation();return;}
         if(e.key==='Escape'&&instance.isOpen){e.preventDefault();e.stopImmediatePropagation();returnFocus=true;instance.close();}
-        if(e.key==='ArrowDown'&&!instance.isOpen){e.preventDefault();e.stopImmediatePropagation();instance.open();const day=instance.calendarContainer.querySelector('.selected:not(.flatpickr-disabled),.today:not(.flatpickr-disabled),.flatpickr-day:not(.prevMonthDay):not(.flatpickr-disabled)');day?.focus();}
+        if(e.key==='ArrowDown'&&!instance.isOpen){e.preventDefault();e.stopImmediatePropagation();instance.open();const day=(instance.calendarContainer.querySelector('.selected:not(.flatpickr-disabled)')||instance.calendarContainer.querySelector('.today:not(.flatpickr-disabled)')||instance.calendarContainer.querySelector('.flatpickr-day:not(.prevMonthDay):not(.flatpickr-disabled)'));day?.focus();}
       },true);
       input.addEventListener('click',()=>instance.open());
-      trigger.addEventListener('click',()=>{if(instance.isOpen){returnFocus=true;instance.close();}else{instance.open();instance.calendarContainer.querySelector('.selected:not(.flatpickr-disabled),.flatpickr-day:not(.prevMonthDay):not(.flatpickr-disabled)')?.focus();}});
-      input.closest('form')?.addEventListener('reset',e=>setTimeout(()=>{if(e.defaultPrevented)return;instance.setDate(input.defaultValue||[],false);validate();instance.close();},0));
+      trigger.addEventListener('click',()=>{if(instance.isOpen){returnFocus=true;instance.close();}else{instance.open();(instance.calendarContainer.querySelector('.selected:not(.flatpickr-disabled)')||instance.calendarContainer.querySelector('.flatpickr-day:not(.prevMonthDay):not(.flatpickr-disabled)'))?.focus();}});
+      // Range controllers restore min/max in their reset task before dates are reapplied.
+      input.closest('form')?.addEventListener('reset',e=>setTimeout(()=>setTimeout(()=>{if(e.defaultPrevented)return;instance.setDate(input.defaultValue||[],false);validate();instance.close();},0),0));
       pickers.add({input,instance,place});
     });
   }

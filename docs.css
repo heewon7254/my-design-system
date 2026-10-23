@@ -129,6 +129,12 @@ body { word-break: keep-all; overflow-wrap: anywhere; }
   .docs-do-dont, [data-color-comparison] { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+[data-contrast-form] { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+[data-contrast-form] label { display: grid; gap: 6px; }
+[data-contrast-form] input { width: 10rem; max-width: 100%; min-height: 40px; border: 1px solid #aab4c4; border-radius: 6px; padding: 8px; font: inherit; }
+[data-contrast-preview] { padding: 16px; border: 1px solid #aab4c4; border-radius: 6px; }
+[data-focus-lab] { display: grid; gap: 12px; padding: 16px; border: 1px solid #aab4c4; border-radius: 6px; }
+[data-review-check] { margin-block: 10px; }
 @media print {
   .topbar, .sidebar, .skip-link, .docs-control, .docs-code-tabs, .mode-switch, .toast { display: none !important; }
   .main { margin: 0; }

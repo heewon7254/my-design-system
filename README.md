@@ -1,6 +1,11 @@
 # My Design System
 
-## 현재 구현: 7단계
+## 현재 구현: 8단계
+
+Getting Started, 여섯 가지 화면 패턴, Guidelines, 검증 도구, Changelog를 제공합니다.
+`guide-docs.js`는 문서 전용이며 제품 배포에는 포함하지 않습니다. 패턴은 로컬 데모로,
+인증·저장·실제 결제 API는 제품에서 연결합니다. 준비 중인 항목은 Changelog에서 확인합니다.
+Date Picker는 로컬 Flatpickr와 `date-picker.js`로 날짜 선택·초점 복귀·모바일 팝업을 제공합니다.
 
 문서는 기능별 카탈로그로 구성합니다. 헤더에서 Client / Admin / Compare,
 Desktop / Tablet / Mobile, Light / Dark를 변경합니다. Palette에서 브랜드 테마를 편집합니다. 적용된 선택값은 URL과 localStorage에
@@ -18,8 +23,8 @@ Desktop / Tablet / Mobile, Light / Dark를 변경합니다. Palette에서 브랜
 - 각 문서: Live Preview, 변형, 상태 적용 기준, Anatomy, 스케일 비교, 토큰, 코드 탭과 복사,
   접근성, Do/Don't, 관련 컴포넌트.
 - Foundation에 Scope / Token Bridge, Z-index, Focus Ring, Disabled 규칙을 추가했습니다.
-- 후속 컴포넌트와 Getting Started / Patterns / Guidelines 상세는 Planned로 표시합니다.
-  8단계 문서·패턴 마무리는 후속 작업입니다.
+- 미구현 개별 컴포넌트는 Planned로 표시하며, Getting Started / Patterns / Guidelines는 Beta로 제공합니다.
+  준비 중인 개별 컴포넌트의 범위는 Changelog / 구현 현황에 표시합니다.
 - Overlay·Navigation: Modal, Bottom Sheet, Drawer, Dropdown/Popover, Context Menu,
   Tabs, Accordion, Breadcrumb, Pagination을 공통 문서와 독립 HTML 예제로 제공합니다.
   `layers.js`는 네이티브 Dialog/Popover, 키보드 탐색, 포커스 복귀, 로컬 페이지 전환을 담당합니다.
@@ -33,7 +38,7 @@ Desktop / Tablet / Mobile, Light / Dark를 변경합니다. Palette에서 브랜
   `ds:cart-change`, `ds:purchase-preview`, `ds:onboarding-complete`, `ds:consent-change`로 제품 로직을 연결하세요.
   캐러셀 자동 넘김은 명시적으로 시작하고 호버·포커스·페이지 비활성화 시 멈춥니다.
   모션 줄이기 설정에서는 자동 넘김이 비활성화됩니다. 검색 기록과 동의 선택은 예제 메모리에만 유지합니다.
-  Auth·게시판·FAQ 화면 템플릿은 8단계, 주소·본인인증 서비스 연동은 별도 범위입니다.
+  Auth·게시판·FAQ 조합 예제는 Patterns에서 제공합니다. 주소·본인인증 서비스 연동은 별도 범위입니다.
 - `docs.js` / `docs.css`는 문서 전용이며 제품에는 포함하지 않습니다.
 - Forms 확장 문서 10개: Date Picker, Time Picker, Calendar, Slider, File Upload,
   Combobox/Autocomplete/Multi-select, Tag Input, Color Picker, Chip Filter, Segmented Control.
@@ -87,6 +92,8 @@ node tests/overlay-navigation.cjs
 node tests/client-blocks.cjs
 node tests/admin-tools.cjs
 node tests/advanced-forms.cjs
+node tests/date-picker.cjs
+node tests/guides.cjs
 ```
 
 기존 playwright-core 설치를 쓰려면 PLAYWRIGHT_MODULE을 해당 모듈 경로로 지정할 수 있습니다.
@@ -153,7 +160,7 @@ Dialog/Drawer는 Escape·포커스 제한·복귀를 네이티브 dialog에 맡�
 데모 데이터 변경은 메모리에서 처리합니다. 업로드는 최대 10MB 파일의 **로컬 읽기 진행률**이며
 서버 전송이 아닙니다. 검색·결제·인라인 편집 저장은 서버에 연결되지 않습니다.
 쿠키 동의 데모만 `ds-demo-consent` 키로 현재 브라우저에 선택을 저장합니다.
-Date/Combobox는 네이티브 date/datalist UI를 사용하며 표시 형태는 브라우저에 따릅니다.
+Date Picker는 한국어 커스텀 달력을, Combobox는 검색형 선택 UI를 제공합니다.
 HTML popover, color-mix, dialog를 지원하는 최신 브라우저를 대상으로 합니다.
 
 ## 추가 파운데이션

@@ -45,9 +45,7 @@
     'split-pane': '.ds-split { display: grid; grid-template-columns: minmax(0, var(--ds-split-start, 40%)) minmax(0, 1fr); gap: var(--ds-space-16); }\n@container ds-preview (max-width: 480px) { .ds-split { grid-template-columns: 1fr; } }\n@media (max-width: 480px) { .ds-split { grid-template-columns: 1fr; } }',
   };
   const extraPages = [
-    ['getting-started','Getting Started','설치·스코프·네이밍·색상 변경·Changelog 문서는 8단계에서 구성합니다.'],
-    ['patterns','Patterns / Templates','로그인, 검색+목록, 등록/수정, 결제, 대시보드, 게시판, 오류 템플릿은 8단계에서 구성합니다.'],
-    ['guidelines','Guidelines','KWCAG 접근성 가이드, UX 라이팅, 한글 줄바꿈 가이드는 8단계에서 구성합니다.'],
+    ...window.DSGuide.pages.map(p=>[p.id,p.title,p.description]),
     ['z-index','Z-index','레이어 순서는 base → raised → dropdown → sticky → overlay → modal → toast입니다.'],
     ['focus-ring','Focus Ring','키보드 포커스는 브랜드색 기반 2px 외곽선과 4px 간격으로 표시합니다.'],
     ['disabled-rules','Disabled 규칙','입력·버튼처럼 조작 가능한 요소에만 disabled를 적용합니다. 비활성 요소는 opacity: .5로 구별하고 조작을 막습니다. 정적인 레이아웃에는 적용하지 않습니다.'],
@@ -59,7 +57,7 @@
   const oldNav = document.querySelector('.sidebar nav');
   const foundation = oldNav.querySelector('[data-nav-group-toggle="foundation"]').closest('li');
   const foundationList = foundation.querySelector('#foundation-subnav');
-  for (const [id,title] of extraPages.slice(3)) foundationList.insertAdjacentHTML('beforeend', `<li><a class="nav-link" href="#${id}">${title}</a></li>`);
+  for (const [id,title] of extraPages.filter(([id])=>!window.DSGuide.pages.some(p=>p.id===id))) foundationList.insertAdjacentHTML('beforeend', `<li><a class="nav-link" href="#${id}">${title}</a></li>`);
   oldNav.replaceChildren();
   oldNav.insertAdjacentHTML('beforeend', '<label class="docs-search">컴포넌트 검색<input type="search" data-docs-search placeholder="이름 또는 기능 검색" autocomplete="off"></label><p class="docs-search-result" data-search-result role="status" hidden></p>');
   const foundationGroup = document.createElement('ul'); foundationGroup.className = 'nav-list'; foundationGroup.append(foundation);
@@ -69,6 +67,7 @@
   catalogue.innerHTML = `<h2 class="docs-nav-heading">Components</h2>${groups.map(([category]) => `<details class="docs-nav-category" open><summary>${category}</summary><ul class="nav-list">${entries.filter(e=>e.category === category).map(e=>`<li data-catalogue-entry><a class="subnav-link docs-component-link" href="#${e.id}"><span>${e.title}</span>${badge(e.scope)}${e.implementation ? '' : '<span class="docs-planned" aria-label="준비 중">준비 중</span>'}</a></li>`).join('')}</ul></details>`).join('')}`;
   oldNav.append(catalogue);
   oldNav.insertAdjacentHTML('beforeend', '<a class="nav-link" href="#patterns">Patterns / Templates</a><a class="nav-link" href="#guidelines">Guidelines</a>');
+  oldNav.insertAdjacentHTML('beforeend', '<a class="nav-link" href="#validation-tools">검증 도구</a><a class="nav-link" href="#changelog">Changelog / 구현 현황</a>');
 
   const toolbar = document.createElement('div'); toolbar.className = 'docs-toolbar';
   toolbar.innerHTML = `<div class="docs-segment" role="group" aria-label="프리뷰 스코프">${['client','admin','compare'].map(v=>`<button type="button" data-docs-scope="${v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div><label>Device <select data-docs-device><option value="desktop">Desktop</option><option value="tablet">Tablet · 768</option><option value="mobile">Mobile · 375</option></select></label><label>Mode <select data-docs-mode><option value="light">Light</option><option value="dark">Dark</option></select></label><a class="docs-applied-theme" href="#color-selection" aria-label="적용된 테마 편집"><span>적용된 테마</span><span class="docs-applied-swatch" aria-hidden="true"></span><output data-docs-brand-label></output><span class="docs-theme-edit">테마 편집 ↗</span></a>`;
@@ -108,6 +107,8 @@
   }
   entries.forEach(e => addPage(e.id, e.title, e.implementation?.description || `${e.category}에서 사용하는 ${e.title} 컴포넌트입니다.`, e.scope, template(e), e.implementation ? 'Beta' : 'Planned'));
   extraPages.forEach(([id,title,description]) => {
+    const guide=window.DSGuide.pages.find(p=>p.id===id);
+    if(guide){addPage(id,title,description,null,guide.body,'Beta');return;}
     const tokens = id === 'z-index' ? ['--ds-z-base','--ds-z-raised','--ds-z-dropdown','--ds-z-sticky','--ds-z-overlay','--ds-z-modal','--ds-z-toast'] : id === 'focus-ring' ? ['--ds-color-focus','--ds-border-width-md','--ds-focus-offset'] : [];
     const bridge = `${table(['축','설정','영향'],[['Scope','.client-theme / .admin-theme','폰트·간격·컨트롤 높이·라디우스·그림자 강도'],['Brand',':root의 --ds-color-primary','hover·active·subtle·border·focus·link·선택·chart-1'],['Mode','data-color-mode="light" / "dark"','배경·표면·텍스트·테두리·의미색 명도']])}<h2>기본 밀도</h2>${table(['토큰','Client','Admin'],[['--ds-base-font-size','1rem','0.875rem'],['--ds-spacing-unit','0.5rem','0.25rem'],['--ds-space-16','1rem','0.5rem'],['--ds-fs-lg','1.25rem','1.09375rem'],['--ds-control-height-md','44px','36px'],['--ds-component-radius','radius-lg','radius-md'],['--ds-control-radius','radius-md (8px)','radius-sm (4px)'],['--ds-component-elevation','shadow-md','shadow-sm']])}<h2>고정 의미 색상</h2><p>success · warning · danger · info는 --ds-semantic-* 토큰으로 관리합니다. 각 색상은 --ds-status-*-subtle / border / hover와 --ds-on-*를 제공합니다. Warning 위에는 어두운 글자색을 사용합니다. 상태 메시지는 아이콘과 텍스트를 병행하세요. Chart 1만 브랜드에 연동되고 2~5는 독립 팔레트입니다.</p><p>로드 순서: tokens.css → components.css → theme.css. 프리뷰 바깥에 data-color-mode를, 안쪽에 스코프 클래스를 적용합니다. 중첩된 Client/Admin도 간격 파생 토큰을 각각 다시 계산합니다.</p>`;
     addPage(id,title,description,null, id === 'theme-bridge' ? bridge : tokens.length ? table(['토큰','기본값'],tokens.map(t=>[t,getComputedStyle(root).getPropertyValue(t).trim()])) : `<p class="docs-note">${id === 'disabled-rules' ? '비활성·오류·로딩 상태는 2단계부터 입력·액션 컴포넌트별로 구현합니다.' : '문서 상세 내용은 8단계에서 제공합니다.'}</p>`, tokens.length || ['disabled-rules','theme-bridge'].includes(id) ? 'Beta' : 'Planned');
