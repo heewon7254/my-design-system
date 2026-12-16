@@ -39,7 +39,7 @@ Desktop / Tablet / Mobile, Light / Dark를 변경합니다. Palette에서 브랜
   캐러셀 자동 넘김은 명시적으로 시작하고 호버·포커스·페이지 비활성화 시 멈춥니다.
   모션 줄이기 설정에서는 자동 넘김이 비활성화됩니다. 검색 기록과 동의 선택은 예제 메모리에만 유지합니다.
   Auth·게시판·FAQ 조합 예제는 Patterns에서 제공합니다. 주소·본인인증 서비스 연동은 별도 범위입니다.
-- `docs.js` / `docs.css`는 문서 전용이며 제품에는 포함하지 않습니다.
+- 문서 앱의 화면별 스타일은 해당 JSX 옆의 CSS에서 관리합니다.
 - Forms 확장 문서 10개: Date Picker, Time Picker, Calendar, Slider, File Upload,
   Combobox/Autocomplete/Multi-select, Tag Input, Color Picker, Chip Filter, Segmented Control.
   `advanced-forms.js`는 날짜·시간 구간 제한, Calendar의 날짜·월·연도 키보드 이동,
@@ -79,25 +79,13 @@ Checkbox·Radio·Switch는 네이티브 입력 동작을 유지하면서 동일�
 
 ### 브라우저 검증
 
-로컬 정적 서버 실행 후 Playwright가 설치된 환경에서:
-
-```powershell
-$env:DOCS_URL = 'http://127.0.0.1:5502/index.html'
-node tests/docs.smoke.cjs
-node tests/palette-flow.cjs
-node tests/core-forms.cjs
-node tests/theme-tones.cjs
-node tests/display-feedback.cjs
-node tests/overlay-navigation.cjs
-node tests/client-blocks.cjs
-node tests/admin-tools.cjs
-node tests/advanced-forms.cjs
-node tests/date-picker.cjs
-node tests/guides.cjs
+```sh
+npm ci
+npx playwright install chromium
+npm test
 ```
 
-기존 playwright-core 설치를 쓰려면 PLAYWRIGHT_MODULE을 해당 모듈 경로로 지정할 수 있습니다.
-Compare 동일 마크업, 축 독립성, URL/저장값 복원, 키보드, 복사, 검색, 모바일, Foundation 링크를 검증합니다.
+테스트는 Vite 개발 서버를 임시 포트에 띄웁니다. 실행 중인 서버나 프로덕션 빌드를 검증할 때는 `DOCS_URL`로 페이지 주소를 지정하세요. 기존 Playwright 설치를 사용하려면 `PLAYWRIGHT_MODULE`을 지정하세요.
 
 ## 기존 컴포넌트 구현 참고
 
@@ -107,7 +95,7 @@ Data Display·Feedback 핵심을 제공합니다. core-docs.js와 display-docs.j
 
 제품 페이지의 로드 순서는 `tokens.css` → 팔레트 CSS(선택) → `components.css` → `theme.css`입니다.
 마크업 뒤에 `components.js`를 연결하면 필요한 이벤트가 위임 방식으로 동작합니다.
-`styles.css`, `app.js`, `palette.js`는 가이드용이며 제품에는 필요하지 않습니다.
+아래 예제에 필요한 정적 파일은 빌드한 `dist/`에서 가져옵니다.
 
 ```html
 <link rel="stylesheet" href="./tokens.css">
@@ -170,7 +158,7 @@ Motion & Animation 페이지를 열면 토큰 설명, 실제 예제, 복사 가�
 
 - `tokens.css`: `--ds-*` 토큰과 재사용 가능한 `.ds-surface`, `.ds-elevation-*`, `.ds-container`, `.ds-grid`, `.ds-icon`, `.ds-action` 클래스.
 - Color에서 선택한 CSS 팔레트는 문서의 `:root`에도 적용되어 파운데이션 예제가 즉시 갱신됩니다.
-- 제품에서는 `tokens.css`를 로드한 뒤 Color에서 내보낸 `:root` CSS를 로드하세요. 가이드 전용 `styles.css`는 필요하지 않습니다.
+- 제품에서는 `tokens.css`를 로드한 뒤 Color에서 내보낸 `:root` CSS를 로드하세요. 제품에 필요한 정적 파일은 빌드한 `dist/`에서 가져옵니다.
 - 그림자는 `--ds-shadow-source`(기본 `--ds-ui-text`)와 `color-mix()`로 생성합니다. 브랜드 톤은 `--ds-ui-primary`로 소스를 변경하세요. 소스와 파생 토큰은 같은 테마 범위에서 정의해야 합니다.
 - 반투명 표면은 `--ds-ui-surface`, 배경막은 `--ds-overlay-source`(기본 `--ds-gray-100`)를 참조합니다. `color-mix()` 지원 브라우저가 필요합니다.
 - 그리드는 모바일 4열, 768px부터 8열, 1024px부터 12열입니다. breakpoint 변수는 참조용이며 CSS 미디어 쿼리는 동일한 px 리터럴을 사용합니다.
@@ -180,27 +168,35 @@ JSP와 React에서 함께 사용할 수 있는 프레임워크 독립형 디자�
 
 ## 실행
 
-공통 코드 블록은 `styles.css`와 `app.js`를 연결한 페이지에서 아래 구조로 재사용합니다.
-`data-code-collapsible`을 추가하면 펼치기·접기와 상단 복사 도구가 자동 생성됩니다.
-접힌 상태에서는 내부 스크롤을 사용하며, 복사는 항상 전체 코드에 적용됩니다.
-
-```html
-<pre class="code-block" data-code-collapsible><button type="button" data-copy-block>복사</button><code>/* CSS 코드 */</code></pre>
-```
-
-정적 파일이므로 `index.html`을 직접 열거나 로컬 정적 서버로 실행합니다.
+Node.js 20.19 이상인 20.x 또는 Node.js 22.12 이상이 필요합니다. React와 React DOM은 안정 버전 19.3.1로 고정했습니다.
 
 ```sh
-npx serve .
+npm ci
+npm run dev
 ```
+
+개발 서버는 `http://localhost:5517/`에 열립니다. 배포 파일은 `npm run build`로 `dist/`에 만들고 `npm run preview`로 확인합니다.
 
 ## 구조
 
-- `tokens.css`: 제품에 배포하는 디자인 토큰과 타이포그래피 클래스
-- `styles.css`: 가이드 문서 전용 레이아웃 스타일
-- `index.html`: 메뉴로 전환하는 Typography 가이드와 Color 팔레트 스튜디오
-- `app.js`: 모바일 메뉴, 미리보기, 코드 복사 기능
-- `palette.js`: 최대 6색 고정, 추천 템플릿, 색상 역할, 컴포넌트 미리보기와 CSS 내보내기
+```text
+src/
+  app/                         앱 셸, 라우팅, 사용자 설정
+  pages/                       Foundation 및 문서 페이지
+  components/
+    common/                    Button, Input, DatePicker, Modal, Table 등
+    navigation/                Sidebar, SettingsToolbar
+    documentation/             CodeBlock, Preview
+    foundation/                Typography, Palette, StatusColors, FoundationDetails
+    product/                   종류별 HTML 컴포넌트 CSS와 동작 스크립트
+  content/                     문서 내용과 코드 예제
+  styles/                      공통 스타일, 토큰, 테마와 제품 CSS 진입점
+  utils/                       공통 계산 함수
+```
+
+공용 UI는 `src/components/common/<컴포넌트>/index.jsx`와 같은 폴더의 `index.css`에서 관리합니다. 사용자·관리자 미리보기는 같은 공용 UI를 사용하고, `src/app/usePreviewTheme.js`의 설정과 `ThemeScope`로 밀도와 색상 모드를 적용합니다. 문서의 고급 상호작용 예제에는 독립 실행용 동작 스크립트를 함께 사용합니다.
+
+독립 실행 예제는 개발 서버와 배포 빌드에서 기존 파일명 `tokens.css`, `components.css`, `theme.css`, `forms.js` 등을 사용합니다. 배포 시 `dist/`에서 필요한 파일을 복사하세요.
 
 ## Color 사용법
 
@@ -208,7 +204,7 @@ npx serve .
 2. 색상 선택기나 HEX 입력으로 색을 변경하면 자동으로 고정됩니다. 고정을 해제하면 추천 대상이 됩니다.
 3. 네 가지 템플릿을 비교하고 원하는 조합을 선택합니다. 새 조합 추천은 고정되지 않은 색만 바꿉니다.
    각 템플릿은 색상별 10–100의 10단계와 자동 Gray 단계를 표시합니다. 원본 색은 60에 유지되며, 같은 계열은 blue, blue-2처럼 구분합니다. Gray는 사용자의 최대 6색 제한과 별도로 생성됩니다.
-4. 테마 미리보기에서 Client/Admin·Compare·Device·Light/Dark 결과와 대비를 확인합니다. 편집·추천은 전체 테마를 변경하지 않습니다.
+4. 미리보기 토큰에서 선택한 색상과 Light/Dark 결과를 확인합니다. 편집·추천은 전체 테마를 변경하지 않습니다.
 5. ‘선택한 테마 적용’을 누르면 전체 문서·헤더·URL·저장값이 함께 갱신됩니다. ‘적용된 테마로 되돌리기’는 초안을 취소합니다.
 6. CSS 토큰 영역은 초안의 원본·단계·브랜드 역할을 내보냅니다. CSS 복사는 문서 테마를 변경하지 않습니다.
 

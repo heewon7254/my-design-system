@@ -1,0 +1,16 @@
+.ds-badge--brand {
+  color: color-mix(in srgb, var(--ds-color-action) 70%, var(--ds-ui-text));
+  background: var(--ds-color-subtle);
+  border-color: var(--ds-color-border);
+}
+.ds-badge--sm {
+  font-size: 0.75em;
+}
+.ds-badge--lg {
+  font-size: 1em;
+}
+.ds-badge:is(.ds-badge--info, .ds-badge--success, .ds-badge--warning, .ds-badge--danger) {
+  color: var(--ds-feedback-text);
+  background: var(--ds-feedback-bg);
+  border-color: var(--ds-feedback-border);
+}

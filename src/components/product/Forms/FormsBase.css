@@ -1,0 +1,41 @@
+.ds-field {
+  display: grid;
+  gap: var(--ds-spacing-unit);
+  min-width: 0;
+}
+.ds-input,
+.ds-select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--ds-control-height-md);
+  padding: var(--ds-spacing-unit) calc(var(--ds-spacing-unit) * 2);
+  border: var(--ds-border-width-sm) solid var(--ds-ui-border);
+  border-radius: var(--ds-control-radius);
+  color: var(--ds-ui-text);
+  background: var(--ds-ui-surface);
+}
+.ds-input--sm,
+.ds-select--sm {
+  min-height: var(--ds-control-height-sm);
+}
+.ds-input--lg,
+.ds-select--lg {
+  min-height: var(--ds-control-height-lg);
+}
+.ds-input:hover:not(:disabled),
+.ds-select:hover:not(:disabled) {
+  border-color: var(--ds-color-focus);
+}
+.ds-input[aria-invalid="true"],
+.ds-select[aria-invalid="true"],
+.ds-input:user-invalid,
+.ds-select:user-invalid {
+  border-color: var(--ds-status-danger);
+}
+.ds-help {
+  margin: 0;
+  font-size: 0.875em;
+}
+.ds-help--error {
+  color: var(--ds-status-danger);
+}

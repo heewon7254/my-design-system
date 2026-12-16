@@ -1,0 +1,83 @@
+@charset "utf-8";
+
+/* 화면 밀도를 정의합니다. 브랜드와 밝은·어두운 모드에는 theme.css를 뒤에 불러옵니다. */
+:where(.client-theme, .admin-theme) {
+  --ds-base-font-size: 1rem;
+  --ds-spacing-unit: 0.5rem;
+  --ds-control-height-sm: 36px;
+  --ds-control-height-md: 44px;
+  --ds-control-height-lg: 52px;
+  --ds-component-radius: var(--ds-radius-lg);
+  --ds-control-radius: var(--ds-radius-md);
+  --ds-select-arrow-inset: 0.75rem;
+  --ds-select-arrow-size: 1rem;
+  --ds-selection-size: 1.25rem;
+  --ds-toast-left: 50%;
+  --ds-toast-right: auto;
+  --ds-toast-top: auto;
+  --ds-toast-bottom: 1rem;
+  --ds-toast-transform: translateX(-50%);
+  --ds-component-padding: calc(var(--ds-spacing-unit) * 3);
+  --ds-shadow-opacity-soft: 8%;
+  --ds-shadow-opacity: 16%;
+  --ds-component-elevation: var(--ds-shadow-md);
+  box-sizing: border-box;
+  font: var(--ds-base-font-size)/var(--ds-line-height-body) var(--ds-font-family-base);
+  color: var(--ds-ui-text);
+  accent-color: var(--ds-color-action);
+}
+.admin-theme {
+  --ds-base-font-size: 0.875rem;
+  --ds-spacing-unit: 0.25rem;
+  --ds-control-height-sm: 28px;
+  --ds-control-height-md: 36px;
+  --ds-control-height-lg: 44px;
+  --ds-component-radius: var(--ds-radius-md);
+  --ds-control-radius: var(--ds-radius-sm);
+  --ds-select-arrow-inset: 0.625rem;
+  --ds-selection-size: 1.125rem;
+  --ds-toast-left: auto;
+  --ds-toast-right: 1rem;
+  --ds-toast-top: 1rem;
+  --ds-toast-bottom: auto;
+  --ds-toast-transform: none;
+  --ds-component-elevation: var(--ds-shadow-sm);
+  --ds-shadow-opacity-soft: 5%;
+  --ds-shadow-opacity: 10%;
+}
+/* 중첩 테마를 포함해 각 범위에서 크기 토큰을 다시 계산합니다. */
+:where(.client-theme, .admin-theme) {
+  --ds-space-0: 0px;
+  --ds-space-2: calc(var(--ds-spacing-unit) / 4);
+  --ds-space-4: calc(var(--ds-spacing-unit) / 2);
+  --ds-space-8: var(--ds-spacing-unit);
+  --ds-space-12: calc(var(--ds-spacing-unit) * 1.5);
+  --ds-space-16: calc(var(--ds-spacing-unit) * 2);
+  --ds-space-20: calc(var(--ds-spacing-unit) * 2.5);
+  --ds-space-24: calc(var(--ds-spacing-unit) * 3);
+  --ds-space-32: calc(var(--ds-spacing-unit) * 4);
+  --ds-space-40: calc(var(--ds-spacing-unit) * 5);
+  --ds-space-48: calc(var(--ds-spacing-unit) * 6);
+  --ds-space-64: calc(var(--ds-spacing-unit) * 8);
+  --ds-fs-sm: calc(var(--ds-base-font-size) * 0.875);
+  --ds-fs-md: var(--ds-base-font-size);
+  --ds-fs-lg: calc(var(--ds-base-font-size) * 1.25);
+  --ds-fs-xl: calc(var(--ds-base-font-size) * 1.5);
+  --ds-container-padding: var(--ds-space-24);
+  --ds-grid-gutter: var(--ds-space-16);
+  --ds-shadow-color-soft: color-mix(
+    in srgb,
+    var(--ds-shadow-source) var(--ds-shadow-opacity-soft),
+    transparent
+  );
+  --ds-shadow-color: color-mix(
+    in srgb,
+    var(--ds-shadow-source) var(--ds-shadow-opacity),
+    transparent
+  );
+  --ds-shadow-sm: 0 1px 3px var(--ds-shadow-color);
+  --ds-shadow-md: 0 4px 8px var(--ds-shadow-color-soft), 0 8px 20px var(--ds-shadow-color);
+  --ds-shadow-lg: 0 8px 16px var(--ds-shadow-color-soft), 0 20px 48px var(--ds-shadow-color);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}

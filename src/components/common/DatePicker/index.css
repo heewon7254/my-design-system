@@ -1,0 +1,230 @@
+/* Flatpickr 팝오버에 테마 범위의 디자인 토큰을 적용합니다. */
+.ds-date-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.ds-date-input > .ds-input {
+  width: 100%;
+  padding-inline-end: 46px;
+}
+.ds-date-input__trigger {
+  position: absolute;
+  inset-inline-end: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--ds-ui-muted);
+  border: 0;
+  border-radius: var(--ds-control-radius);
+  background: transparent;
+  cursor: pointer;
+}
+.ds-date-input__trigger:hover {
+  background: var(--ds-ui-background);
+  color: var(--ds-ui-text);
+}
+.ds-af-datepicker-calendar.flatpickr-calendar {
+  width: min(320px, calc(100vw - 24px)) !important;
+  padding: 12px;
+  font: var(--ds-base-font-size, 1rem)/1.5 var(--ds-font-family-base);
+  color: var(--ds-ui-text);
+  background: var(--ds-ui-surface);
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-component-radius);
+  box-shadow: 0 12px 36px #0002;
+  overflow: auto;
+}
+.ds-af-datepicker-calendar.flatpickr-calendar[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  display: none;
+}
+.ds-af-datepicker-calendar.flatpickr-calendar[popover]:popover-open {
+  display: block;
+}
+.ds-af-datepicker-calendar::before,
+.ds-af-datepicker-calendar::after {
+  display: none;
+}
+.ds-af-datepicker-calendar .flatpickr-months {
+  position: relative;
+  min-height: 40px;
+  margin-bottom: 8px;
+}
+.ds-af-datepicker-calendar .flatpickr-months .flatpickr-month {
+  background: transparent;
+  color: var(--ds-ui-text);
+  fill: currentColor;
+  height: 40px;
+  overflow: visible;
+}
+.ds-af-datepicker-calendar .flatpickr-current-month {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  position: static;
+  width: auto;
+  height: 40px;
+  margin: 0 36px;
+  padding: 0;
+  color: inherit;
+  font-size: 0.925em;
+}
+.ds-af-datepicker-calendar .flatpickr-current-month .flatpickr-monthDropdown-months {
+  width: auto;
+  padding: 4px;
+  font-size: inherit;
+  background: var(--ds-ui-surface);
+  color: var(--ds-ui-text);
+  border: 0;
+  border-radius: var(--ds-control-radius);
+}
+.ds-af-datepicker-calendar .flatpickr-current-month input.cur-year {
+  padding: 4px;
+  font-size: inherit;
+  color: var(--ds-ui-text);
+  background: var(--ds-ui-surface);
+}
+.ds-af-datepicker-calendar .numInputWrapper span {
+  border-color: var(--ds-ui-border);
+}
+.ds-af-datepicker-calendar .numInputWrapper span.arrowUp::after {
+  border-bottom-color: var(--ds-ui-muted);
+}
+.ds-af-datepicker-calendar .numInputWrapper span.arrowDown::after {
+  border-top-color: var(--ds-ui-muted);
+}
+.ds-af-datepicker-calendar .flatpickr-months :is(.flatpickr-prev-month, .flatpickr-next-month) {
+  top: 4px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border-radius: var(--ds-control-radius);
+  color: var(--ds-ui-muted);
+  fill: currentColor;
+}
+.ds-af-datepicker-calendar
+  .flatpickr-months
+  :is(.flatpickr-prev-month, .flatpickr-next-month):hover {
+  background: var(--ds-ui-background);
+  color: var(--ds-ui-text);
+}
+.ds-af-datepicker-calendar
+  .flatpickr-months
+  :is(.flatpickr-prev-month, .flatpickr-next-month):hover
+  svg {
+  fill: currentColor;
+}
+.ds-af-datepicker-calendar .flatpickr-months .flatpickr-disabled {
+  display: none;
+}
+.ds-af-datepicker-calendar .flatpickr-innerContainer {
+  display: block;
+  overflow: visible;
+}
+.ds-af-datepicker-calendar :is(.flatpickr-rContainer, .flatpickr-days, .dayContainer) {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+.ds-af-datepicker-calendar .dayContainer {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  padding: 0;
+}
+.ds-af-datepicker-calendar .flatpickr-weekdays {
+  height: 32px;
+  background: transparent;
+}
+.ds-af-datepicker-calendar span.flatpickr-weekday {
+  color: var(--ds-ui-muted);
+  background: transparent;
+  font-size: 0.8em;
+  font-weight: 500;
+}
+.ds-af-datepicker-calendar .flatpickr-day {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: none;
+  height: 36px;
+  margin: 0;
+  line-height: 1;
+  color: var(--ds-ui-text);
+  border: 1px solid transparent;
+  border-radius: var(--ds-control-radius);
+  font-size: 0.875em;
+  background: transparent;
+  box-shadow: none;
+}
+.ds-af-datepicker-calendar .flatpickr-day:is(:hover, :focus) {
+  color: var(--ds-ui-text);
+  background: var(--ds-ui-background);
+  border-color: var(--ds-ui-border);
+}
+.ds-af-datepicker-calendar .flatpickr-day:is(.prevMonthDay, .nextMonthDay) {
+  color: var(--ds-ui-muted);
+  opacity: 0.6;
+}
+.ds-af-datepicker-calendar .flatpickr-day.today {
+  border-color: var(--ds-color-action);
+}
+.ds-af-datepicker-calendar .flatpickr-day.selected,
+.ds-af-datepicker-calendar .flatpickr-day.selected:is(:hover, :focus) {
+  color: var(--ds-on-action);
+  background: var(--ds-color-action);
+  border-color: var(--ds-color-action);
+  opacity: 1;
+}
+.ds-af-datepicker-calendar .flatpickr-day.flatpickr-disabled,
+.ds-af-datepicker-calendar .flatpickr-day.flatpickr-disabled:hover {
+  color: var(--ds-ui-muted);
+  background: transparent;
+  border-color: transparent;
+  opacity: 0.3;
+  cursor: default;
+}
+.ds-datepicker-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid var(--ds-ui-border);
+}
+@media (pointer: coarse) {
+  .ds-date-input__trigger {
+    width: 44px;
+    height: 44px;
+    inset-inline-end: 1px;
+  }
+  .ds-date-input > .ds-input {
+    min-height: 46px;
+    padding-inline-end: 50px;
+  }
+  .ds-af-datepicker-calendar .flatpickr-day {
+    height: 44px;
+  }
+  .ds-af-datepicker-calendar .flatpickr-months :is(.flatpickr-prev-month, .flatpickr-next-month) {
+    width: 40px;
+    height: 40px;
+    top: 0;
+  }
+}
+@media (forced-colors: active) {
+  .ds-af-datepicker-calendar .flatpickr-day.selected {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

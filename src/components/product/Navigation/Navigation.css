@@ -1,0 +1,22 @@
+.ds-tabs,
+.ds-segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-spacing-unit);
+}
+.ds-tabs [aria-selected="true"],
+.ds-segmented [aria-pressed="true"] {
+  background: var(--ds-color-action);
+  color: var(--ds-on-action);
+}
+.ds-accordion {
+  border-block-end: 1px solid var(--ds-ui-border);
+  padding-block: var(--ds-spacing-unit);
+}
+.ds-accordion summary {
+  cursor: pointer;
+  padding: var(--ds-spacing-unit);
+}
+.ds-accordion summary:hover {
+  background: var(--ds-color-subtle);
+}

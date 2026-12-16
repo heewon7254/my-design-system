@@ -1,0 +1,5 @@
+@media (forced-colors: active) {
+  .ds-tab[aria-selected="true"] {
+    border-color: Highlight;
+  }
+}

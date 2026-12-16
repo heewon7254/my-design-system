@@ -1,0 +1,7 @@
+.ds-input[readonly] {
+  background: var(--ds-ui-background);
+}
+.ds-input::placeholder {
+  color: var(--ds-ui-muted);
+  opacity: 1;
+}

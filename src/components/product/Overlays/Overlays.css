@@ -1,0 +1,125 @@
+/* 브라우저 최상위 레이어에 표시되는 오버레이 스타일입니다. */
+html:has(dialog[data-ui-dialog]:modal) {
+  overflow: hidden;
+}
+.ds-layer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--ds-ui-border);
+}
+.ds-layer__header h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+.ds-layer__body {
+  padding: 24px;
+}
+.ds-layer__body > .ds-help:first-child {
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+.ds-layer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--ds-ui-border);
+}
+.ds-layer__body .ds-layer__actions {
+  margin: 24px -24px -24px;
+}
+.ds-command-menu[popover],
+.ds-content-popover[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  display: none;
+  width: 15rem;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: 6px;
+  color: var(--ds-ui-text);
+  background: var(--ds-ui-surface);
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-control-radius);
+  box-shadow: 0 8px 28px #0002;
+  font: inherit;
+}
+.ds-command-menu[popover]:popover-open,
+.ds-content-popover[popover]:popover-open {
+  display: block;
+}
+.ds-command-menu [role="menuitem"] {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: max(2px, calc(var(--ds-control-radius) - 3px));
+  text-align: start;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.ds-command-menu [role="menuitem"]:is(:hover, :focus-visible) {
+  outline: none;
+  background: color-mix(in srgb, var(--ds-ui-text) 8%, var(--ds-ui-surface));
+}
+.ds-command-menu [role="menuitem"]:disabled {
+  color: var(--ds-ui-muted);
+  opacity: 0.5;
+  cursor: default;
+}
+.ds-command-menu .ds-divider {
+  margin: 6px;
+}
+.ds-content-popover[popover] {
+  width: 20rem;
+  padding: 20px;
+}
+.ds-content-popover h3 {
+  margin-top: 0;
+}
+.ds-context-zone {
+  padding: 24px;
+  border: 1px dashed var(--ds-control-border);
+  border-radius: var(--ds-component-radius);
+  background: var(--ds-ui-surface);
+}
+.ds-field--inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ds-field--inline .ds-select {
+  width: auto;
+}
+@media (pointer: coarse) {
+  .ds-command-menu [role="menuitem"] {
+    min-height: 44px;
+  }
+}
+@media (max-width: 480px) {
+  .ds-layer__header,
+  .ds-layer__body {
+    padding: 16px;
+  }
+  .ds-layer__actions {
+    padding: 16px;
+  }
+  .ds-layer__body .ds-layer__actions {
+    margin: 16px -16px -16px;
+  }
+}
+@media (forced-colors: active) {
+  .ds-command-menu [role="menuitem"]:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

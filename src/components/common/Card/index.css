@@ -1,0 +1,40 @@
+.ds-card {
+  min-width: 0;
+  padding: var(--ds-component-padding);
+  border: var(--ds-border-width-sm) solid var(--ds-ui-border);
+  border-radius: var(--ds-component-radius);
+  background: var(--ds-ui-surface);
+  color: var(--ds-ui-text);
+}
+.ds-card h3,
+.ds-card h4 {
+  margin: 0;
+}
+.ds-card--elevated {
+  box-shadow: var(--ds-component-elevation);
+}
+.ds-card--glass {
+  background: var(--ds-surface-translucent);
+  backdrop-filter: blur(var(--ds-backdrop-blur));
+}
+.ds-card--interactive {
+  display: block;
+  text-decoration: none;
+  transition: box-shadow var(--ds-duration-normal) var(--ds-easing-standard);
+}
+.ds-card--interactive:hover {
+  box-shadow: var(--ds-component-elevation);
+  border-color: var(--ds-color-border);
+}
+.ds-card {
+  overflow-wrap: anywhere;
+}
+.ds-card > * + * {
+  margin-block-start: var(--ds-space-16);
+}
+.ds-card.ds-stack > * + * {
+  margin-block-start: 0;
+}
+.ds-card p {
+  margin-bottom: 0;
+}

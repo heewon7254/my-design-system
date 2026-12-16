@@ -1,0 +1,54 @@
+.ds-badge,
+.ds-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-spacing-unit);
+  padding: 2px calc(var(--ds-spacing-unit) * 2);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-color-subtle);
+  color: var(--ds-color-ink);
+  border: 1px solid var(--ds-color-border);
+  font-size: 0.875em;
+}
+
+.ds-description {
+  display: grid;
+  grid-template-columns: minmax(5em, 1fr) 2fr;
+  gap: var(--ds-spacing-unit);
+  margin: 0;
+}
+.ds-description dd {
+  margin: 0;
+}
+.ds-list {
+  padding-inline-start: 1.5em;
+}
+
+.ds-timeline {
+  list-style: none;
+  padding-inline-start: calc(var(--ds-spacing-unit) * 3);
+  border-inline-start: 2px solid var(--ds-color-border);
+}
+.ds-timeline li {
+  padding-block: var(--ds-spacing-unit);
+}
+
+.ds-code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: var(--ds-component-padding);
+  background: var(--ds-color-subtle);
+  border-radius: var(--ds-component-radius);
+}
+
+.ds-rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-spacing-unit);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.ds-rating label {
+  cursor: pointer;
+}

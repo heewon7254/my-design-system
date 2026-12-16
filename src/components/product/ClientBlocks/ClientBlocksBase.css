@@ -1,0 +1,61 @@
+.ds-hero-banner {
+  padding: clamp(1.5rem, 5vw, 4rem);
+  background: var(--ds-color-subtle);
+  border-radius: var(--ds-component-radius);
+}
+.ds-hero-banner h3 {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  margin: 0;
+}
+.ds-product-art {
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  background: linear-gradient(135deg, var(--ds-color-subtle), var(--ds-color-border));
+  border-radius: var(--ds-component-radius);
+  font-size: 3rem;
+}
+.ds-product-grid,
+.ds-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: calc(var(--ds-spacing-unit) * 3);
+}
+.ds-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--ds-spacing-unit) * 3);
+  padding: 0;
+  list-style: none;
+}
+.ds-stepper li {
+  padding: var(--ds-spacing-unit);
+  border-bottom: 3px solid var(--ds-ui-border);
+}
+.ds-stepper [aria-current="step"] {
+  border-color: var(--ds-color-action);
+  font-weight: 700;
+}
+.ds-fab {
+  position: fixed;
+  inset: auto var(--ds-space-24) var(--ds-space-24) auto;
+  z-index: var(--ds-z-sticky);
+  border-radius: var(--ds-radius-full);
+  box-shadow: var(--ds-component-elevation);
+  min-width: var(--ds-control-height-lg);
+  min-height: var(--ds-control-height-lg);
+}
+
+.ds-sticky-cta {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--ds-z-raised);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--ds-spacing-unit);
+  padding: var(--ds-component-padding);
+  background: var(--ds-surface-translucent);
+  backdrop-filter: blur(var(--ds-backdrop-blur));
+  border: 1px solid var(--ds-color-border);
+}

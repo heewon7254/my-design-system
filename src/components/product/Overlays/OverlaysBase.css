@@ -1,0 +1,47 @@
+.ds-dialog {
+  width: min(36rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  margin: auto;
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-component-radius);
+  padding: var(--ds-component-padding);
+  color: var(--ds-ui-text);
+  background: var(--ds-ui-surface);
+  box-shadow: var(--ds-shadow-lg);
+}
+.ds-dialog::backdrop {
+  background: var(--ds-overlay-backdrop);
+  backdrop-filter: blur(3px);
+}
+.ds-dialog--sheet {
+  margin: auto auto 0;
+  width: min(48rem, 100%);
+  border-radius: var(--ds-component-radius) var(--ds-component-radius) 0 0;
+}
+.ds-dialog--drawer {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(26rem, 100%);
+  border-radius: 0;
+}
+
+.ds-menu {
+  position: absolute;
+  z-index: var(--ds-z-dropdown);
+  padding: var(--ds-component-padding);
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-component-radius);
+  background: var(--ds-ui-surface);
+  box-shadow: var(--ds-shadow-md);
+  min-width: 12rem;
+  max-width: calc(100vw - 2rem);
+}
+.ds-menu button {
+  width: 100%;
+  justify-content: start;
+}
+.ds-menu-anchor {
+  position: relative;
+}

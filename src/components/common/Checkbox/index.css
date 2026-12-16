@@ -1,0 +1,99 @@
+.ds-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-spacing-unit);
+  min-height: var(--ds-control-height-md);
+  cursor: pointer;
+}
+.ds-check input {
+  width: 1.125em;
+  height: 1.125em;
+  margin: 0;
+}
+.ds-check:has(:disabled) {
+  cursor: not-allowed;
+}
+.ds-check:has([aria-invalid="true"]) {
+  text-decoration: underline wavy var(--ds-status-danger);
+}
+.ds-check input {
+  accent-color: var(--ds-color-action);
+}
+.ds-check {
+  gap: max(8px, var(--ds-spacing-unit));
+  color: var(--ds-ui-text);
+}
+.ds-check input:is([type="checkbox"], [type="radio"]):not(.ds-switch) {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+  width: var(--ds-selection-size);
+  height: var(--ds-selection-size);
+  border: 1.5px solid var(--ds-control-border);
+  border-radius: 4px;
+  background: var(--ds-ui-surface);
+  color: var(--ds-on-action);
+  cursor: pointer;
+}
+.ds-check input[type="radio"]:not(.ds-switch) {
+  border-radius: 50%;
+}
+.ds-check input[type="checkbox"]:not(.ds-switch)::before {
+  content: "";
+  width: 0.65em;
+  height: 0.65em;
+  background: currentColor;
+  clip-path: polygon(14% 44%, 0 59%, 40% 100%, 100% 20%, 85% 5%, 37% 73%);
+  visibility: hidden;
+}
+.ds-check input[type="checkbox"]:not(.ds-switch):is(:checked, :indeterminate) {
+  background: var(--ds-color-action);
+  border-color: var(--ds-color-action);
+}
+.ds-check input[type="checkbox"]:not(.ds-switch):is(:checked, :indeterminate)::before {
+  visibility: visible;
+}
+.ds-check input[type="checkbox"]:not(.ds-switch):indeterminate::before {
+  clip-path: none;
+  width: 0.65em;
+  height: 2px;
+  border-radius: 1px;
+}
+.ds-check input[type="radio"]::before {
+  content: "";
+  width: calc(var(--ds-selection-size) * 0.45);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ds-color-action);
+  visibility: hidden;
+}
+.ds-check input[type="radio"]:checked {
+  border-color: var(--ds-color-action);
+}
+.ds-check input[type="radio"]:checked::before {
+  visibility: visible;
+}
+.ds-check:hover input:not(:disabled) {
+  border-color: var(--ds-color-action);
+}
+.ds-check input[aria-invalid="true"]:not(:disabled) {
+  border-color: var(--ds-status-danger);
+}
+.ds-check input:disabled {
+  cursor: not-allowed;
+}
+.ds-check:has(:disabled) {
+  color: var(--ds-ui-muted);
+}
+@media (forced-colors: active) {
+  .ds-check input::before {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ds-check input:is([type="checkbox"], [type="radio"]):not(.ds-switch) {
+    appearance: auto;
+  }
+}

@@ -1,0 +1,18 @@
+.ds-admin-layout {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr);
+  gap: var(--ds-component-padding);
+}
+.ds-admin-layout nav {
+  display: grid;
+  align-content: start;
+  gap: var(--ds-spacing-unit);
+}
+.ds-admin-layout [aria-current="page"] {
+  background: var(--ds-color-subtle);
+}
+.ds-metric-value {
+  display: block;
+  font-size: 2em;
+  font-weight: 700;
+}

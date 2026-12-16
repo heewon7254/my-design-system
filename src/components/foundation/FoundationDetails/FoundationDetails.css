@@ -1,0 +1,183 @@
+.content > .foundation-page {
+  margin-top: 0;
+  min-width: 0;
+}
+.foundation-page .code-shell {
+  margin-block: var(--ds-space-24);
+}
+.foundation-page .studio-note {
+  line-height: var(--ds-line-height-body);
+}
+.foundation-samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: var(--ds-space-24);
+  margin-block: var(--ds-space-32);
+}
+.foundation-samples h2 {
+  margin: 0 0 var(--ds-space-16);
+  font-size: var(--ds-heading-4-size);
+}
+.foundation-samples code {
+  overflow-wrap: anywhere;
+  color: inherit;
+  background: transparent;
+}
+.foundation-radius-samples {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+}
+.foundation-overlay-demo {
+  padding: var(--ds-space-32);
+  border-radius: var(--ds-radius-lg);
+  background:
+    linear-gradient(var(--ds-overlay-backdrop), var(--ds-overlay-backdrop)),
+    linear-gradient(120deg, var(--ds-ui-primary), var(--ds-ui-surface));
+}
+.foundation-glass {
+  max-width: 32rem;
+  margin-inline: auto;
+  background: var(--ds-surface-translucent);
+  backdrop-filter: blur(var(--ds-backdrop-blur));
+  box-shadow: var(--ds-shadow-lg);
+}
+.foundation-glass p {
+  margin-bottom: 0;
+  line-height: var(--ds-line-height-body);
+}
+.foundation-grid-demo {
+  margin-block: var(--ds-space-24);
+  padding-block: var(--ds-space-24);
+  background: var(--ds-ui-border);
+  border-radius: var(--ds-radius-lg);
+}
+.foundation-icon-samples > div {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-16);
+  color: var(--ds-ui-text);
+  background: var(--ds-ui-surface);
+  padding: var(--ds-space-24);
+  border-radius: var(--ds-radius-md);
+}
+.foundation-motion-demo {
+  display: grid;
+  justify-items: start;
+  gap: var(--ds-space-16);
+  margin-block: var(--ds-space-32);
+}
+.foundation-motion-demo p {
+  margin: 0;
+}
+html[data-active-page="spacing"] #spacing {
+  margin-top: 0;
+}
+.spacing-page {
+  font-size: 16px;
+}
+.spacing-page .studio-heading h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.spacing-scale {
+  display: grid;
+  margin-top: 20px;
+}
+.spacing-scale-row {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(140px, 1fr) minmax(80px, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--guide-line);
+}
+.spacing-scale-row code {
+  font-size: 16px;
+}
+.spacing-scale-track {
+  display: flex;
+  align-items: center;
+  height: 24px;
+}
+.spacing-scale-track i {
+  display: block;
+  height: 16px;
+  border-radius: 3px;
+  background: var(--guide-blue);
+}
+.spacing-guides {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.spacing-guides article {
+  padding: var(--ds-space-24);
+  border: 1px solid var(--guide-line);
+  border-radius: 12px;
+  background: var(--guide-surface);
+}
+.spacing-guides h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.spacing-guides p {
+  color: var(--guide-muted);
+  line-height: 1.7;
+}
+.spacing-guides code {
+  display: block;
+  margin-top: 16px;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.spacing-inline-demo {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  padding: var(--ds-space-16);
+  border-radius: 8px;
+  background: #fff;
+}
+.spacing-demo-icon {
+  color: var(--guide-blue);
+}
+.spacing-card-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-16);
+  padding: var(--ds-space-24);
+  border: 1px dashed var(--guide-blue);
+  border-radius: 8px;
+  background: #fff;
+}
+.spacing-group-demo {
+  display: grid;
+  gap: var(--ds-space-32);
+}
+.spacing-group-demo span {
+  padding: var(--ds-space-12);
+  border-radius: 6px;
+  background: #fff;
+}
+@media (max-width: 1100px) {
+  .spacing-guides {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .spacing-scale-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+  .spacing-scale-row > span:nth-child(2) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .spacing-scale-track {
+    grid-column: 1;
+  }
+  .spacing-scale-row button {
+    grid-column: 2;
+    grid-row: span 3;
+  }
+}

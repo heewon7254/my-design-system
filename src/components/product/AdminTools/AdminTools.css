@@ -1,0 +1,596 @@
+/* 관리자 작업 공간과 데이터 도구에 테마 밀도 및 색상 토큰을 적용합니다. */
+.ds-admin-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ds-admin-heading h3 {
+  margin: 0 0 4px;
+  font-size: 1.125em;
+}
+.ds-admin-heading p {
+  margin: 0;
+}
+.ds-admin-dashboard {
+  display: grid;
+  gap: 20px;
+}
+.ds-admin-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.ds-admin-metric {
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-component-radius);
+  background: var(--ds-ui-surface);
+}
+.ds-admin-metric > span,
+.ds-admin-metric small {
+  color: var(--ds-ui-muted);
+  line-height: 1.6;
+}
+.ds-admin-metric > strong {
+  font-size: 2.125em;
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+}
+.ds-admin-metric > strong span {
+  font-size: 0.55em;
+  margin-inline-start: 3px;
+}
+.ds-admin-chart {
+  margin: 0;
+  padding: 20px;
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-component-radius);
+  background: var(--ds-ui-surface);
+}
+.ds-admin-chart .ds-field {
+  gap: 4px;
+}
+.ds-admin-bars {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(8px, 2vw, 24px);
+  height: 220px;
+  margin: 28px 0 16px;
+  padding: 0 12px 12px;
+  border-bottom: 1px solid var(--ds-ui-border);
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0,
+    transparent calc(25% - 1px),
+    color-mix(in srgb, var(--ds-ui-border) 45%, transparent) calc(25% - 1px),
+    color-mix(in srgb, var(--ds-ui-border) 45%, transparent) 25%
+  );
+}
+.ds-admin-bar-column {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 24px minmax(0, 1fr) 28px;
+  align-items: end;
+  justify-items: center;
+  gap: 6px;
+}
+.ds-admin-bar-column > strong {
+  font-size: 0.875em;
+}
+.ds-admin-bar-column > span:last-child {
+  color: var(--ds-ui-muted);
+  font-size: 0.875em;
+}
+.ds-admin-bar {
+  display: block;
+  width: min(100%, 48px);
+  height: var(--bar-size);
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--ds-color-action);
+}
+.ds-admin-data {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ds-ui-border);
+}
+.ds-admin-data summary {
+  cursor: pointer;
+  color: var(--ds-ui-muted);
+  padding: 6px 0;
+}
+.ds-admin-workbench {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 16px;
+  background: var(--ds-ui-surface);
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-component-radius);
+}
+.ds-admin-workbench .ds-help {
+  margin: 0;
+}
+.ds-admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  padding: 12px;
+  background: var(--ds-ui-background);
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-control-radius);
+}
+.ds-admin-filters .ds-field:first-child {
+  flex: 1 1 180px;
+}
+.ds-admin-filters .ds-field {
+  min-width: 130px;
+  gap: 6px;
+}
+.ds-admin-saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ds-admin-saved > .ds-input {
+  flex: 1 1 140px;
+  width: auto;
+  min-width: 0;
+  max-width: 200px;
+}
+.ds-admin-saved .ds-field {
+  margin-inline-start: auto;
+}
+.ds-admin-columns {
+  position: relative;
+}
+.ds-admin-columns > summary {
+  list-style-position: inside;
+  cursor: pointer;
+  padding: 8px 10px;
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-control-radius);
+  background: var(--ds-ui-surface);
+}
+.ds-admin-column-options {
+  margin-top: 8px;
+  min-width: 180px;
+  max-width: calc(100vw - 40px);
+  padding: 12px;
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-control-radius);
+  background: var(--ds-ui-surface);
+}
+.ds-admin-column-options .ds-check {
+  display: flex;
+  margin-block: 4px;
+}
+.ds-admin-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: var(--ds-ui-background);
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-control-radius);
+}
+.ds-admin-bulk > strong {
+  font-weight: 600;
+  font-size: 0.925em;
+}
+.ds-admin-table-scroll {
+  max-height: 30rem;
+  overflow: auto;
+}
+.ds-admin-table-scroll .ds-table {
+  min-width: 620px;
+}
+.ds-admin-table-scroll th {
+  white-space: nowrap;
+}
+.ds-admin-table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.ds-admin-table-scroll td {
+  vertical-align: middle;
+}
+.ds-admin-table-scroll .is-selected > td {
+  background: color-mix(in srgb, var(--ds-color-subtle) 65%, var(--ds-ui-surface));
+}
+.ds-admin-select-cell {
+  width: 36px;
+  text-align: center;
+}
+.ds-admin-check-target,
+.ds-admin-permissions .ds-check.ds-admin-check-target {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  margin: 0;
+  cursor: pointer;
+}
+.ds-admin-workbench input[type="checkbox"],
+.ds-admin-permissions input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+  accent-color: var(--ds-color-action);
+}
+.ds-admin-name-cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 170px;
+}
+.ds-admin-name-cell > strong {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.ds-button.ds-admin-sort {
+  color: var(--ds-ui-text);
+  background: transparent;
+  border: 0;
+  padding: 4px 0;
+  min-height: 28px;
+  font-size: inherit;
+  font-weight: 600;
+  box-shadow: none;
+}
+.ds-button.ds-admin-sort:hover:not(:disabled) {
+  color: var(--ds-color-action);
+  background: transparent;
+  box-shadow: none;
+}
+.ds-admin-inline-form {
+  display: flex;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 250px;
+}
+.ds-admin-inline-form .ds-input {
+  flex: 1 1 140px;
+  width: auto;
+}
+.ds-admin-inline-form .ds-help {
+  flex: 0 0 100%;
+  order: 1;
+}
+.ds-admin-no-rows {
+  padding: 40px 16px !important;
+  text-align: center;
+  color: var(--ds-ui-muted);
+}
+.ds-admin-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.ds-admin-pagination > .ds-cluster {
+  gap: 8px;
+}
+.ds-admin-pagination [data-admin-page-number] {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-ui-muted);
+}
+.ds-admin-shell {
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-component-radius);
+  background: var(--ds-ui-surface);
+  overflow: hidden;
+}
+.ds-admin-shell__header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ds-ui-border);
+}
+.ds-admin-shell__header > a {
+  margin-inline-start: auto;
+}
+.ds-admin-shell__layout {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+}
+.ds-admin-shell__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 10px;
+  border-inline-end: 1px solid var(--ds-ui-border);
+  background: var(--ds-ui-background);
+}
+.ds-admin-shell__nav a {
+  padding: 10px 12px;
+  color: var(--ds-ui-muted);
+  border-radius: var(--ds-control-radius);
+  text-decoration: none;
+}
+.ds-admin-shell__nav a:hover {
+  color: var(--ds-ui-text);
+  background: var(--ds-ui-surface);
+}
+.ds-admin-shell__nav [aria-current="page"] {
+  color: var(--ds-color-action);
+  background: var(--ds-color-subtle);
+  font-weight: 600;
+}
+.ds-admin-nav-caption {
+  padding: 6px 12px 12px;
+  color: var(--ds-ui-muted);
+  font-size: 0.8em;
+}
+.ds-admin-shell__content {
+  min-width: 0;
+  padding: 24px;
+}
+.ds-admin-shell__content > h3 {
+  margin: 8px 0;
+}
+.ds-admin-shell__content > p {
+  color: var(--ds-ui-muted);
+  margin-bottom: 24px;
+}
+.ds-admin-shell.is-collapsed .ds-admin-shell__layout {
+  grid-template-columns: 1fr;
+}
+.ds-admin-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 24px;
+}
+.ds-admin-editor > form,
+.ds-admin-detail {
+  padding: 20px;
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-component-radius);
+  background: var(--ds-ui-surface);
+}
+.ds-admin-editor h3 {
+  margin-top: 0;
+}
+.ds-admin-sortable {
+  padding: 20px;
+  background: var(--ds-ui-surface);
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-component-radius);
+}
+.ds-admin-sortable > h3 {
+  margin-top: 0;
+}
+.ds-admin-sortable ol {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style-position: inside;
+}
+.ds-admin-sortable li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-control-radius);
+}
+.ds-admin-sortable li strong {
+  font-weight: 500;
+}
+.ds-admin-permissions .ds-check {
+  justify-content: flex-start;
+  margin-top: 8px;
+}
+.ds-admin-transfer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 16px;
+}
+.ds-admin-transfer fieldset {
+  min-width: 0;
+  padding: 16px;
+  margin: 0;
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-component-radius);
+  background: var(--ds-ui-surface);
+}
+.ds-admin-transfer fieldset > div {
+  display: grid;
+  gap: 12px;
+  min-height: 160px;
+  align-content: start;
+}
+.ds-admin-transfer legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+.ds-admin-transfer__actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+.ds-admin-transfer > .ds-help {
+  grid-column: 1 / -1;
+}
+.ds-admin-tree {
+  padding: 20px;
+  background: var(--ds-ui-surface);
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-component-radius);
+}
+.ds-admin-tree summary {
+  padding: 10px 4px;
+  cursor: pointer;
+}
+.ds-admin-tree ul {
+  list-style: none;
+  padding-inline-start: 24px;
+  border-inline-start: 1px solid var(--ds-ui-border);
+  margin-inline-start: 8px;
+}
+.ds-admin-tree .ds-button[aria-pressed="true"] {
+  color: var(--ds-color-action);
+  background: var(--ds-color-subtle);
+  border-color: var(--ds-color-action);
+}
+.ds-admin-json {
+  min-width: 0;
+  padding: 16px;
+  background: var(--ds-ui-surface);
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-component-radius);
+}
+.ds-admin-code {
+  margin: 16px 0;
+  padding: 16px;
+  max-height: 24rem;
+  overflow: auto;
+  white-space: pre;
+  background: var(--ds-ui-background);
+  color: var(--ds-ui-text);
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-control-radius);
+  font-size: 0.875em;
+  line-height: 1.8;
+  tab-size: 2;
+}
+.ds-admin-command-list {
+  padding: 0;
+  list-style: none;
+}
+.ds-admin-command-list a {
+  display: block;
+  padding: 12px;
+  border-bottom: 1px solid var(--ds-ui-border);
+}
+.ds-admin-command-list a:hover {
+  background: var(--ds-ui-background);
+}
+.ds-admin-page-header {
+  display: grid;
+  gap: 20px;
+  padding: 20px;
+  background: var(--ds-ui-surface);
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-component-radius);
+}
+.ds-admin-page-header h3 {
+  margin: 0;
+  font-size: 1.5em;
+}
+.ds-admin-notifications {
+  padding: 20px;
+  background: var(--ds-ui-surface);
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-component-radius);
+}
+.ds-admin-notification {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--ds-ui-border);
+}
+.ds-admin-notification strong {
+  font-weight: 500;
+}
+.ds-admin-notification p {
+  margin: 6px 0 0;
+}
+@container ds-preview (max-width: 640px) {
+  .ds-admin-metrics,
+  .ds-admin-editor,
+  .ds-admin-shell__layout {
+    grid-template-columns: 1fr;
+  }
+  .ds-admin-shell__nav {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--ds-ui-border);
+  }
+  .ds-admin-metric {
+    padding: 16px;
+  }
+  .ds-admin-transfer {
+    grid-template-columns: 1fr;
+  }
+  .ds-admin-transfer__actions {
+    flex-direction: row;
+  }
+  .ds-admin-transfer fieldset > div {
+    min-height: 80px;
+  }
+}
+@media (max-width: 640px) {
+  .ds-admin-metrics,
+  .ds-admin-editor,
+  .ds-admin-shell__layout {
+    grid-template-columns: 1fr;
+  }
+  .ds-admin-shell__nav {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--ds-ui-border);
+  }
+  .ds-admin-workbench,
+  .ds-admin-chart {
+    padding: 12px;
+  }
+  .ds-admin-saved .ds-field {
+    margin-inline-start: 0;
+  }
+  .ds-admin-transfer {
+    grid-template-columns: 1fr;
+  }
+  .ds-admin-transfer__actions {
+    flex-direction: row;
+  }
+  .ds-admin-transfer fieldset > div {
+    min-height: 80px;
+  }
+  .ds-admin-notification {
+    align-items: start;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+@media (pointer: coarse) {
+  .ds-button.ds-admin-sort {
+    min-height: 44px;
+  }
+  .ds-admin-select-cell {
+    min-width: 44px;
+  }
+  .ds-admin-check-target,
+  .ds-admin-permissions .ds-check.ds-admin-check-target {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .ds-admin-bar {
+    background: Highlight;
+  }
+  .ds-admin-table-scroll .is-selected > td {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}

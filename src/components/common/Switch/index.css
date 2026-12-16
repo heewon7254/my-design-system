@@ -1,0 +1,64 @@
+.ds-switch {
+  appearance: none;
+  width: 2.5em !important;
+  height: 1.4em !important;
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-ui-border);
+  border: 2px solid var(--ds-ui-border);
+  cursor: pointer;
+}
+.ds-switch::before {
+  content: "";
+  display: block;
+  width: 1.05em;
+  height: 1.05em;
+  border-radius: 50%;
+  background: #ffffff;
+}
+.ds-switch:checked {
+  background: var(--ds-color-action);
+  border-color: var(--ds-color-action);
+}
+.ds-switch:checked::before {
+  transform: translateX(1.1em);
+  background: var(--ds-on-action);
+}
+.ds-switch {
+  display: inline-grid;
+  align-items: center;
+}
+.ds-switch {
+  position: relative;
+  width: 2.5em !important;
+  height: 1.5em !important;
+  background: var(--ds-switch-track);
+  border-color: var(--ds-switch-track);
+}
+.ds-switch::before {
+  width: 1em;
+  height: 1em;
+  margin-inline-start: 0.125em;
+  box-shadow: 0 1px 2px #0002;
+}
+.ds-switch:checked {
+  background: var(--ds-color-action);
+  border-color: var(--ds-color-action);
+}
+.ds-switch:checked::before {
+  transform: translateX(1em);
+}
+.ds-switch:dir(rtl):checked::before {
+  transform: translateX(-1em);
+}
+@media (forced-colors: active) {
+  .ds-switch {
+    width: 1.25em !important;
+    height: 1.25em !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .ds-switch {
+    appearance: auto;
+  }
+}

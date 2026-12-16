@@ -1,0 +1,20 @@
+.ds-select:not([multiple]):not([size]),
+.ds-select:not([multiple])[size="1"] {
+  appearance: none;
+  padding-inline-end: calc(var(--ds-select-arrow-inset) + var(--ds-select-arrow-size) + 0.5rem);
+  background-image: var(--ds-select-arrow);
+  background-size: var(--ds-select-arrow-size) var(--ds-select-arrow-size);
+  background-position: right var(--ds-select-arrow-inset) center;
+  background-repeat: no-repeat;
+}
+.ds-select:dir(rtl):not([multiple]):not([size]),
+.ds-select:dir(rtl):not([multiple])[size="1"] {
+  background-position: left var(--ds-select-arrow-inset) center;
+}
+@media (forced-colors: active) {
+  .ds-select:not([multiple]):not([size]),
+  .ds-select:not([multiple])[size="1"] {
+    appearance: auto;
+    background-image: none;
+  }
+}

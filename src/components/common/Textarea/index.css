@@ -1,0 +1,4 @@
+textarea.ds-input {
+  min-height: calc(var(--ds-control-height-lg) * 2);
+  resize: vertical;
+}

@@ -1,0 +1,13 @@
+.ds-dropzone {
+  padding: var(--ds-component-padding);
+  border: 2px dashed var(--ds-color-border);
+  border-radius: var(--ds-component-radius);
+}
+.ds-dropzone.is-dragging {
+  background: var(--ds-color-subtle);
+  border-color: var(--ds-color-focus);
+}
+.ds-range {
+  width: 100%;
+  min-height: var(--ds-control-height-md);
+}

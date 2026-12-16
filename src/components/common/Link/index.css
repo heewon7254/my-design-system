@@ -1,0 +1,18 @@
+.ds-link {
+  color: var(--ds-color-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.ds-link:hover {
+  text-decoration-thickness: 2px;
+}
+.ds-link--plain {
+  text-decoration: none;
+}
+.ds-link--plain:hover {
+  text-decoration: underline;
+}
+.ds-link[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
