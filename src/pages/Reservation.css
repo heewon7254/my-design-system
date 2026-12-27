@@ -1,0 +1,368 @@
+/* 프로그램 선택 */
+.reservation-courses {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ds-space-16);
+}
+.reservation-courses button {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.5vw, 22px);
+  background: var(--ds-ui-surface);
+  color: inherit;
+  font: inherit;
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-component-radius);
+  padding: 12px 20px 12px 12px;
+  cursor: pointer;
+}
+.reservation-courses button[aria-pressed="true"] {
+  color: var(--ds-color-action);
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+  background: var(--ds-color-subtle);
+}
+.reservation-courses img {
+  width: 30%;
+  height: 76px;
+  object-fit: cover;
+  border-radius: var(--ds-control-radius);
+}
+.reservation-courses strong {
+  font-size: clamp(16px, 1.4vw, 20px);
+}
+.reservation-courses span {
+  display: grid;
+  place-content: center;
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--ds-ui-border);
+  border-radius: 50%;
+}
+.reservation-courses button[aria-pressed="true"] span {
+  background: var(--ds-color-action);
+  color: var(--ds-on-action);
+  border: 0;
+}
+.reservation-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(360px, 1fr);
+  align-items: start;
+  gap: clamp(24px, 4vw, 60px);
+}
+.reservation-picker {
+  min-width: 0;
+}
+.pt-month {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-24);
+}
+.pt-month .ds-button {
+  border-radius: 50%;
+  border-color: var(--ds-ui-border);
+  color: var(--ds-ui-text);
+}
+.pt-month h3 {
+  font-size: clamp(20px, 2vw, 26px);
+  letter-spacing: -0.04em;
+}
+.pt-month button:last-child svg {
+  transform: rotate(180deg);
+}
+.pt-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  border-block: 1px solid var(--ds-ui-border);
+}
+.pt-calendar > b {
+  padding: 12px 0;
+  background: var(--ds-ui-background);
+  font-size: 15px;
+}
+.pt-calendar > b:first-child {
+  color: var(--ds-status-danger-text);
+}
+.pt-calendar > b:nth-child(7) {
+  color: var(--ds-status-info-text);
+}
+.pt-calendar > div {
+  border-top: 1px solid var(--ds-ui-border);
+}
+.pt-calendar button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+}
+.pt-calendar > button {
+  display: grid;
+  place-content: center;
+  gap: 4px;
+  min-height: 76px;
+  font-size: 18px;
+  font-weight: 600;
+  border-top: 1px solid var(--ds-ui-border);
+  padding: 0;
+}
+.pt-calendar > button small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ds-color-action);
+}
+.pt-calendar > button:disabled {
+  cursor: default;
+  color: var(--ds-ui-muted);
+  background: var(--ds-ui-background);
+}
+.pt-calendar > button:disabled small {
+  color: inherit;
+}
+.pt-calendar > button:enabled:hover {
+  background: var(--ds-color-subtle);
+}
+.pt-calendar > button[aria-pressed="true"]:enabled {
+  background: var(--ds-color-action);
+  color: var(--ds-on-action);
+  border-radius: var(--ds-control-radius);
+}
+.pt-calendar > button[aria-pressed="true"] small {
+  color: inherit;
+}
+.pt-calendar > button[aria-current="date"] {
+  box-shadow: inset 0 0 0 1px var(--ds-color-action);
+}
+/* 월별 프로그램 일정 */
+.schedule-day {
+  padding: 10px;
+  min-height: 154px;
+  text-align: left;
+  border-inline-start: 1px solid var(--ds-ui-border);
+}
+.schedule-day:nth-child(7n + 1) {
+  border-inline-start: 0;
+}
+.schedule-day[data-past="true"] {
+  background: var(--ds-ui-background);
+  color: var(--ds-ui-muted);
+}
+.schedule-day strong {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 4px;
+}
+.schedule-day[aria-current="date"] strong {
+  border-radius: 50%;
+  background: var(--ds-color-action);
+  color: var(--ds-on-action);
+}
+.schedule-day > small {
+  display: block;
+  padding-inline: 8px;
+  color: var(--ds-ui-muted);
+}
+.pt-calendar .schedule-day button {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+}
+.schedule-day button + button {
+  margin-top: 4px;
+}
+.pt-calendar button[data-tone="forest"] {
+  background: var(--ds-status-success-bg);
+  color: var(--ds-status-success-text);
+}
+.pt-calendar button[data-tone="books"] {
+  background: var(--ds-status-info-bg);
+  color: var(--ds-status-info-text);
+}
+.pt-calendar button[data-tone="art"] {
+  background: var(--ds-color-subtle);
+  color: var(--ds-color-action);
+}
+.pt-calendar .schedule-day button:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.schedule-day button small {
+  display: none;
+}
+.reservation-help {
+  margin: 0;
+  color: var(--ds-ui-muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+/* 신청 정보 */
+.reservation-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-20);
+  padding: clamp(20px, 2.4vw, 36px);
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-component-radius);
+  box-shadow: var(--ds-shadow-sm);
+}
+.reservation-form h3 {
+  font-size: 22px;
+}
+.reservation-selection {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  background: var(--ds-ui-background);
+  border-radius: var(--ds-control-radius);
+  font-size: 15px;
+}
+.reservation-selection b {
+  font-size: 18px;
+  color: var(--ds-color-action);
+}
+.reservation-form fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+}
+.reservation-form legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+.reservation-form fieldset .ds-button {
+  padding-inline: 4px;
+}
+.reservation-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--ds-ui-border);
+  padding-top: 20px;
+}
+.reservation-total span {
+  color: var(--ds-ui-muted);
+  font-size: 14px;
+}
+.reservation-total output {
+  color: var(--ds-color-action);
+  font-size: 24px;
+  font-weight: 700;
+}
+.reservation-complete {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 16px;
+}
+.reservation-complete svg {
+  color: var(--ds-color-action);
+}
+.reservation-complete h3 {
+  font-size: 26px;
+}
+.reservation-complete p {
+  margin: 0;
+  line-height: 1.8;
+  color: var(--ds-ui-muted);
+}
+@media (max-width: 900px) {
+  .reservation-courses {
+    gap: 8px;
+  }
+  .reservation-courses button {
+    position: relative;
+    flex-direction: column;
+    padding: 8px 8px 12px;
+    gap: 10px;
+  }
+  .reservation-courses img {
+    width: 100%;
+    height: clamp(54px, 14vw, 110px);
+  }
+  .reservation-courses strong {
+    font-size: clamp(13px, 3.3vw, 16px);
+  }
+  .reservation-courses span {
+    display: none;
+  }
+  .reservation-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pt-calendar > button {
+    min-height: 62px;
+    font-size: 16px;
+  }
+  .schedule-day {
+    padding: 4px;
+    min-height: 138px;
+  }
+  .schedule-day > small {
+    font-size: 12px;
+    padding: 0;
+    text-align: center;
+  }
+  .pt-calendar .schedule-day button {
+    padding: 6px 0;
+    text-align: center;
+    font-size: 12px;
+  }
+}
+@media (max-width: 680px) {
+  .schedule-day {
+    padding: 3px;
+    text-align: center;
+  }
+  .schedule-day button span {
+    display: none;
+  }
+  .schedule-day button small {
+    display: block;
+    font-size: 12px;
+  }
+  .reservation-form {
+    padding: 16px;
+  }
+}
+
+/* 예약 화면의 블록 간격 */
+.reservation-layout {
+  --reservation-gap: var(--ds-space-32);
+}
+.reservation-picker {
+  --reservation-gap: var(--ds-space-32);
+}
+.reservation-courses + .reservation-layout {
+  margin-block-start: var(--reservation-gap);
+}
+
+/* 예약 캘린더 */
+.ds-categories + .reservation-picker {
+  margin-block-start: var(--reservation-gap);
+}
+.reservation-picker > .pt-month + .pt-calendar {
+  margin-block-start: var(--ds-space-24);
+}
+.reservation-picker > .pt-calendar + .reservation-help {
+  margin-block-start: var(--ds-space-16);
+}
+
+@media (max-width: 640px) {
+  .reservation-layout {
+    --reservation-gap: var(--ds-space-20);
+  }
+  .reservation-picker {
+    --reservation-gap: var(--ds-space-20);
+  }
+}

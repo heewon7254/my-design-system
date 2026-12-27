@@ -64,7 +64,7 @@
       const node = document.createElement("p");
       node.className = "ds-help ds-help--error";
       node.id = `ds-error-${++sequence}`;
-      node.textContent = `× ${message}`;
+      node.textContent = message;
       errors.set(field, {
         node,
         description: field.getAttribute("aria-describedby"),
@@ -75,7 +75,8 @@
         "aria-describedby",
         [field.getAttribute("aria-describedby"), node.id].filter(Boolean).join(" "),
       );
-      field.after(node);
+      const control = field.closest(".ds-date-input, .ds-check") || field;
+      control.after(node);
       invalid.push({ field, message });
     }
     if (invalid.length && focus) invalid[0].field.focus();

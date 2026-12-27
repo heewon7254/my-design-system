@@ -173,6 +173,7 @@ export function App() {
         </div>
       </header>
       <Sidebar
+        settings={settings}
         open={open}
         page={route.page}
         active={active}

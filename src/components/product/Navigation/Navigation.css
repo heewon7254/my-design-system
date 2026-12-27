@@ -1,10 +1,8 @@
-.ds-tabs,
 .ds-segmented {
   display: flex;
   flex-wrap: wrap;
   gap: var(--ds-spacing-unit);
 }
-.ds-tabs [aria-selected="true"],
 .ds-segmented [aria-pressed="true"] {
   background: var(--ds-color-action);
   color: var(--ds-on-action);

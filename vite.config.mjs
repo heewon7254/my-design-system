@@ -10,6 +10,8 @@ export default defineConfig({
       output: {
         codeSplitting: {
           groups: [
+            { name: "component-examples", test: /\.css\?raw$/ },
+            { name: "daypicker", test: /[\\/]node_modules[\\/](@daypicker|date-fns)[\\/]/ },
             { name: "react", test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
           ],
         },

@@ -1,0 +1,75 @@
+.ds-chip-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.ds-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 4px 14px;
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-ui-surface);
+  color: var(--ds-ui-text);
+  font: inherit;
+  font-size: max(14px, 0.9375em);
+  line-height: 1.4;
+  cursor: pointer;
+}
+.ds-chip:hover:not(:disabled) {
+  border-color: var(--ds-color-action);
+}
+.ds-chip[aria-pressed="true"] {
+  background: var(--ds-color-action);
+  color: var(--ds-on-action);
+  border-color: var(--ds-color-action);
+}
+.ds-chip[aria-pressed="true"]::before {
+  content: "";
+  width: 10px;
+  height: 5px;
+  border-inline-start: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-1px) rotate(-45deg);
+}
+.ds-chip--remove {
+  max-width: min(100%, 18rem);
+  padding: 3px 10px 3px 13px;
+  background: var(--ds-color-subtle);
+  border-color: var(--ds-color-border);
+  color: var(--ds-color-action);
+}
+.ds-chip--remove > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-chip--remove::after {
+  content: "×";
+  font-size: 1.25em;
+  line-height: 1;
+}
+.ds-applied-filters:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.ds-applied-filters > strong {
+  font-size: 0.9375em;
+  white-space: nowrap;
+}
+.ds-applied-filters .ds-button {
+  color: var(--ds-color-action);
+}
+@media (pointer: coarse) {
+  .ds-chip {
+    min-height: 44px;
+  }
+}

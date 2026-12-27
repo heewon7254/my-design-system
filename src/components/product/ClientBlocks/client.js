@@ -442,20 +442,23 @@
       const status = share
         .closest("[data-client-share-host]")
         .querySelector("[data-client-share-status]");
+      const link = share.closest("tr")?.querySelector("a[data-share-link]");
+      const url = link?.href || location.href;
+      const title = link?.textContent.trim() || document.title;
       share.disabled = true;
       try {
         if (share.hasAttribute("data-client-share") && navigator.share) {
-          await navigator.share({ title: document.title, url: location.href });
+          await navigator.share({ title, url });
           status.textContent = "공유했습니다.";
         } else {
-          await navigator.clipboard.writeText(location.href);
-          status.textContent = "링크를 복사했습니다.";
+          await navigator.clipboard.writeText(url);
+          status.textContent = link ? title + " 링크를 복사했습니다." : "링크를 복사했습니다.";
         }
       } catch (error) {
         status.textContent =
           error.name === "AbortError"
             ? "공유를 취소했습니다."
-            : `공유할 수 없습니다. 주소 표시줄의 링크를 직접 복사해 주세요.`;
+            : "주소를 직접 복사해 주세요. " + url;
       } finally {
         share.disabled = false;
         share.focus();

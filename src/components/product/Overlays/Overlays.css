@@ -1,38 +1,4 @@
 /* 브라우저 최상위 레이어에 표시되는 오버레이 스타일입니다. */
-html:has(dialog[data-ui-dialog]:modal) {
-  overflow: hidden;
-}
-.ds-layer__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 20px 24px;
-  border-bottom: 1px solid var(--ds-ui-border);
-}
-.ds-layer__header h3 {
-  margin: 0;
-  font-size: 1.125rem;
-  line-height: 1.5;
-}
-.ds-layer__body {
-  padding: 24px;
-}
-.ds-layer__body > .ds-help:first-child {
-  margin-top: 0;
-  margin-bottom: 20px;
-}
-.ds-layer__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 16px 24px;
-  border-top: 1px solid var(--ds-ui-border);
-}
-.ds-layer__body .ds-layer__actions {
-  margin: 24px -24px -24px;
-}
 .ds-command-menu[popover],
 .ds-content-popover[popover] {
   position: fixed;
@@ -92,29 +58,9 @@ html:has(dialog[data-ui-dialog]:modal) {
   border-radius: var(--ds-component-radius);
   background: var(--ds-ui-surface);
 }
-.ds-field--inline {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.ds-field--inline .ds-select {
-  width: auto;
-}
 @media (pointer: coarse) {
   .ds-command-menu [role="menuitem"] {
     min-height: 44px;
-  }
-}
-@media (max-width: 480px) {
-  .ds-layer__header,
-  .ds-layer__body {
-    padding: 16px;
-  }
-  .ds-layer__actions {
-    padding: 16px;
-  }
-  .ds-layer__body .ds-layer__actions {
-    margin: 16px -16px -16px;
   }
 }
 @media (forced-colors: active) {

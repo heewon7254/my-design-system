@@ -1,0 +1,15 @@
+.ds-split {
+  display: grid;
+  grid-template-columns: minmax(0, var(--ds-split-start, var(--ds-pane-size, 40%))) minmax(0, 1fr);
+  gap: var(--ds-space-16);
+}
+@container ds-preview (max-width: 480px) {
+  .ds-split {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .ds-split {
+    grid-template-columns: 1fr;
+  }
+}

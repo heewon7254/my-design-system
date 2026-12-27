@@ -1,27 +1,3 @@
-.ds-alert {
-  padding: var(--ds-component-padding);
-  border: 1px solid var(--ds-status-info);
-  border-inline-start-width: 4px;
-  border-radius: var(--ds-component-radius);
-  color: var(--ds-status-info);
-  background: var(--ds-status-info-bg);
-}
-.ds-alert--success {
-  color: var(--ds-status-success);
-  background: var(--ds-status-success-bg);
-  border-color: var(--ds-status-success);
-}
-.ds-alert--warning {
-  color: var(--ds-status-warning);
-  background: var(--ds-status-warning-bg);
-  border-color: var(--ds-status-warning);
-}
-.ds-alert--danger {
-  color: var(--ds-status-danger);
-  background: var(--ds-status-danger-bg);
-  border-color: var(--ds-status-danger);
-}
-
 .ds-empty {
   text-align: center;
   padding: calc(var(--ds-component-padding) * 2);

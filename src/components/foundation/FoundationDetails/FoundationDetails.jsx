@@ -1,3 +1,4 @@
+import { IconGuide } from "./IconGuide";
 import "./FoundationDetails.css";
 import { CodeBlock, CopyValueButton } from "../../documentation/CodeBlock/CodeBlock";
 import {
@@ -5,7 +6,6 @@ import {
   elevationExample,
   borderExample,
   layoutExample,
-  iconExample,
   motionExample,
 } from "../../../content/foundation-examples";
 
@@ -297,63 +297,7 @@ export function FoundationDetails({ page, copyResult }) {
         data-page="iconography"
         hidden={page !== "iconography"}
       >
-        <p className="section-kicker">Iconography</p>
-        <h2 className="section-title">일관된 크기와 스트로크</h2>
-        <p className="section-description">
-          sm 16px는 보조 정보, md 20px는 버튼, lg 24px는 기본 탐색, xl 32px는 강조 영역에
-          사용합니다. SVG는 24×24 viewBox와 round cap·join을 사용하고, 색상은 currentColor로
-          상속합니다.
-        </p>
-        <div className="foundation-samples foundation-icon-samples">
-          <div>
-            <svg
-              className="ds-icon"
-              style={{ "--ds-icon-size": "var(--ds-icon-size-sm)" }}
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path d="m5 12 4 4L19 6" />
-            </svg>
-            <span>sm · 16px</span>
-          </div>
-          <div>
-            <svg
-              className="ds-icon"
-              style={{ "--ds-icon-size": "var(--ds-icon-size-md)" }}
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path d="m5 12 4 4L19 6" />
-            </svg>
-            <span>md · 20px</span>
-          </div>
-          <div>
-            <svg className="ds-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m5 12 4 4L19 6" />
-            </svg>
-            <span>lg · 24px</span>
-          </div>
-          <div>
-            <svg
-              className="ds-icon"
-              style={{ "--ds-icon-size": "var(--ds-icon-size-xl)" }}
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path d="m5 12 4 4L19 6" />
-            </svg>
-            <span>xl · 32px</span>
-          </div>
-        </div>
-        <p className="studio-note">
-          스트로크 thin 1.5 / regular 2 / bold 2.5는 viewBox 좌표 단위이며 아이콘과 함께 비례
-          확대됩니다. 기본은 regular를 유지하고 굵기 변경은 같은 문맥 전체에 적용하세요. 아이콘
-          버튼은 그림 크기와 별개로 최소 44×44px 클릭 영역을 확보합니다. 장식 SVG는 aria-hidden,
-          아이콘만 있는 버튼은 aria-label을 지정하세요.
-        </p>
-        <CodeBlock collapsible onResult={copyResult}>
-          <code>{iconExample}</code>
-        </CodeBlock>
+        {page === "iconography" && <IconGuide copyResult={copyResult} />}
       </section>
 
       <section

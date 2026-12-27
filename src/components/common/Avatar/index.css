@@ -8,19 +8,17 @@
   background: var(--ds-color-subtle);
   color: var(--ds-color-ink);
   border: 2px solid var(--ds-ui-surface);
-}
-.ds-avatar-group {
-  display: flex;
-  padding-inline-start: var(--ds-spacing-unit);
-}
-.ds-avatar-group > * {
-  margin-inline-start: calc(-1 * var(--ds-spacing-unit));
-}
-.ds-avatar {
   overflow: hidden;
   flex-shrink: 0;
   font-size: var(--ds-fs-md);
   font-weight: 600;
+}
+.ds-avatar-group {
+  display: flex;
+  padding-inline-start: var(--ds-space-8);
+}
+.ds-avatar-group > * {
+  margin-inline-start: calc(-1 * var(--ds-space-8));
 }
 .ds-avatar img {
   display: block;
@@ -44,10 +42,4 @@
 .ds-avatar .ds-skeleton {
   width: 100%;
   height: 100%;
-}
-.ds-avatar-group {
-  padding-inline-start: var(--ds-space-8);
-}
-.ds-avatar-group > * {
-  margin-inline-start: calc(-1 * var(--ds-space-8));
 }

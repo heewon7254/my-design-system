@@ -3,8 +3,8 @@
 
 :root {
   --guide-navy: #111827;
-  --guide-blue: #1d4ed8;
-  --guide-blue-soft: #eff6ff;
+  --guide-blue: var(--ds-color-action);
+  --guide-blue-soft: var(--ds-color-subtle);
   --guide-text: #172033;
   --guide-muted: #667085;
   --guide-line: #e4e7ec;
@@ -155,8 +155,8 @@ a {
 code {
   padding: 3px 6px;
   border-radius: 5px;
-  color: #1d4ed8;
-  background: #eff6ff;
+  color: var(--guide-blue);
+  background: var(--guide-blue-soft);
   font-family: Consolas, "Liberation Mono", monospace;
   font-size: 12px;
 }
@@ -204,7 +204,7 @@ body {
 }
 :is(.docs-toolbar, .sidebar, .docs-page)
   :is(button, select, input, a, summary):not(.ds-input):not(.ds-select):focus-visible {
-  outline: 2px solid #1d4ed8;
+  outline: 2px solid var(--guide-blue);
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {

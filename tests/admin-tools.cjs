@@ -23,7 +23,8 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
     assert.equal(keys.length, 19);
     for (const key of keys) {
       await open(key);
-      assert.equal(await page.locator(`#component-${key} .docs-block`).count(), 10, key);
+      assert.equal(await page.locator(`#component-${key} .docs-block`).count(),
+        ["metric-card", "chart-card", "tree", "code-viewer"].includes(key) ? 8 : 10, key);
       const invalid = await page.evaluate(() => {
         const ids = [...document.querySelectorAll("[id]")].map((n) => n.id);
         const missing = [
@@ -289,6 +290,8 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
     );
     await page.goto(base + "?scope=client#component-dashboard");
     assert.equal(await page.locator("#component-dashboard [data-scope-notice]").isVisible(), true);
+    assert.equal(await page.locator("#component-dashboard [data-scope-notice] ~ *").count(), 0);
+    await page.locator('#component-dashboard [data-docs-scope="admin"]').click();
     assert.ok((await readStandaloneHtml(page, "dashboard")).includes('<main class="admin-theme">'));
     assert.deepEqual(errors, []);
     console.log(

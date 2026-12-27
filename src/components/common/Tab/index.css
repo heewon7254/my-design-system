@@ -1,3 +1,78 @@
+.ds-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-spacing-unit);
+}
+.ds-tabs [aria-selected="true"] {
+  background: var(--ds-color-action);
+  color: var(--ds-on-action);
+}
+.ds-tabset {
+  min-width: 0;
+}
+.ds-tabs.ds-tablist {
+  display: flex;
+  gap: 16px;
+  padding: 0;
+  border-bottom: 1px solid var(--ds-ui-border);
+  overflow-x: auto;
+  background: transparent;
+  border-radius: 0;
+}
+.ds-tablist .ds-tab {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 12px 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ds-ui-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.ds-tabs.ds-tablist .ds-tab[aria-selected="true"] {
+  background: transparent;
+  color: var(--ds-color-action);
+  border-bottom-color: var(--ds-color-action);
+  font-weight: 600;
+}
+.ds-tablist .ds-tab:hover:not(:disabled) {
+  color: var(--ds-ui-text);
+}
+.ds-tablist .ds-tab:focus-visible {
+  outline-offset: -3px;
+}
+.ds-tablist .ds-tab:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ds-tabpanel {
+  padding: 20px 0;
+}
+.ds-tabpanel > :first-child {
+  margin-top: 0;
+}
+.ds-tabset--vertical {
+  display: grid;
+  grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr);
+  gap: 24px;
+}
+.ds-tabset--vertical .ds-tablist {
+  flex-direction: column;
+  gap: 4px;
+  border-bottom: 0;
+  border-inline-end: 1px solid var(--ds-ui-border);
+}
+.ds-tabset--vertical .ds-tab {
+  text-align: start;
+  padding: 10px 12px;
+  border-bottom: 0;
+  border-inline-start: 2px solid transparent;
+}
+.ds-tabset--vertical .ds-tab[aria-selected="true"] {
+  border-inline-start-color: var(--ds-color-action);
+}
 @media (forced-colors: active) {
   .ds-tab[aria-selected="true"] {
     border-color: Highlight;

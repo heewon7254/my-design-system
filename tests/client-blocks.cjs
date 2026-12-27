@@ -21,12 +21,13 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
     const keys = await page.evaluate(() =>
       window.DS_DOCS.entries.filter((item) => item.catalogue === "client").map((item) => item.key),
     );
-    assert.equal(keys.length, 18);
+    assert.equal(keys.length, 17);
+    assert.ok(!keys.includes("cart"));
     for (const key of keys) {
       await open(key);
       assert.equal(
         await page.locator(`#component-${key} .docs-block`).count(),
-        ["fab", "back-to-top"].includes(key) ? 4 : 10,
+        ["fab", "share", "back-to-top"].includes(key) ? 4 : ["quantity", "identity", "product-card", "review"].includes(key) ? 8 : 10,
         key,
       );
       const invalid = await page.evaluate(() => {
@@ -45,7 +46,7 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
       assert.deepEqual(invalid, { duplicates: 0, missing: [] }, key);
     }
     const fab = await open("fab");
-    const fabMarkup = await page.locator("#component-fab-code-0 code").textContent();
+    const fabMarkup = await page.locator("#component-fab [data-code-language=HTML] code").textContent();
     assert.match(fabMarkup, /\n {2}<a[\s\S]*\n {2}<p[^>]+role="status"/);
     const fabTokens = page.locator("#component-fab [data-token-usage] .token-table");
     assert.deepEqual(await fabTokens.locator("th").allTextContents(), ["토큰", "Client 현재값"]);
@@ -84,7 +85,7 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
         .count(),
       0,
     );
-    host = await open("cart");
+    host = await open("quantity");
     const quantity = host.locator("[data-client-quantity] input");
     assert.equal(await host.locator('[data-quantity-step="-1"]').isDisabled(), true);
     await host.locator('[data-quantity-step="1"]').click();
@@ -97,9 +98,6 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
     await quantity.fill("1.6");
     await quantity.press("Tab");
     assert.equal(await quantity.inputValue(), "2");
-    await host.locator("[data-ui-layer-open]").click();
-    assert.equal(await host.locator("dialog [data-client-order-count]").textContent(), "2");
-    await page.keyboard.press("Escape");
     host = await open("carousel");
     const slides = host.locator("[data-client-slides] > div");
     assert.equal(await slides.nth(0).isVisible(), true);
@@ -218,6 +216,33 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
     );
     await host.locator("[data-client-copy]").click();
     assert.equal(await page.evaluate(() => window.copiedLink), page.url());
+    await page.evaluate(() => Object.defineProperty(navigator, "share", { configurable: true, value: undefined }));
+    await host.getByRole("button", { name: "FAB 사용 가이드 공유" }).click();
+    assert.equal(await page.evaluate(() => window.copiedLink), page.url().replace("#component-share", "#component-fab"));
+    const floating = host.getByRole("button", { name: "현재 페이지 공유" });
+    const beforeScroll = await floating.boundingBox();
+    await host.locator(".docs-share-scroll").evaluate((node) => { node.scrollTop = 120; });
+    assert.deepEqual(await floating.boundingBox(), beforeScroll);
+    await floating.click();
+    assert.equal(await page.evaluate(() => window.copiedLink), page.url());
+    await page.locator('.docs-toolbar [data-docs-scope="compare"]').click();
+    const adminShare = page.locator("#component-share [data-layout-preview] .admin-theme");
+    const rowCopy = adminShare.getByRole("button", { name: "대시보드 링크 복사" });
+    assert.deepEqual(await rowCopy.evaluate((button) => {
+      const icon = button.querySelector("svg");
+      return [button.offsetWidth, button.offsetHeight, icon.clientWidth, icon.clientHeight];
+    }), [28, 28, 16, 16]);
+    await rowCopy.click();
+    assert.equal(await page.evaluate(() => window.copiedLink), page.url().replace("#component-share", "#component-dashboard"));
+    assert.equal(await adminShare.locator(".ds-share--fixed").count(), 0);
+    assert.equal(await host.locator(".ds-share--fixed").count(), 1);
+    await page.locator('.docs-toolbar [data-docs-scope="admin"]').click();
+    await adminShare.getByRole("button", { name: "링크 복사", exact: true }).click();
+    assert.equal(await page.evaluate(() => window.copiedLink), page.url());
+    const adminCode = await page.locator("#component-share [data-code-language=React] code").textContent();
+    assert.match(adminCode, /scope="admin"/);
+    assert.doesNotMatch(adminCode, /ds-share--fixed/);
+    await page.locator('.docs-toolbar [data-docs-scope="client"]').click();
     host = await open("back-to-top");
     const topButton = host.getByRole("button", { name: "맨 위로" });
     const initialPosition = await topButton.boundingBox();
@@ -232,11 +257,11 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
     );
     assert.match(await host.locator("[data-client-top-status]").textContent(), /콘텐츠 시작점/);
     assert.match(
-      await page.locator("#component-back-to-top-code-0 code").textContent(),
+      await page.locator("#component-back-to-top [data-code-language=HTML] code").textContent(),
       /\n {4}<h3/,
     );
     // 내보낸 예제가 레이어 의존 파일과 함께 독립적으로 동작하는지 확인합니다.
-    for (const key of ["cart", "search-overlay", "stepper", "carousel"]) {
+    for (const key of ["quantity", "search-overlay", "stepper", "carousel"]) {
       await open(key);
       const html = await readStandaloneHtml(page, key);
       assert.ok(html.includes("./layers.js"));
@@ -246,11 +271,9 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
         route.fulfill({ contentType: "text/html", body: html }),
       );
       await exported.goto(new URL("client-preview.html", base).href);
-      if (key === "cart") {
+      if (key === "quantity") {
         await exported.locator('[data-quantity-step="1"]').click();
         assert.match(await exported.locator("[data-client-total]").first().textContent(), /64,000/);
-        await exported.locator("[data-ui-layer-open]").click();
-        assert.equal(await exported.locator("dialog").isVisible(), true);
       }
       if (key === "search-overlay") {
         await exported.locator("[data-ui-layer-open]").click();
@@ -287,13 +310,15 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
     );
     await page.goto(base + "?scope=admin#component-hero");
     assert.equal(await page.locator("#component-hero [data-scope-notice]").isVisible(), true);
+    assert.equal(await page.locator("#component-hero [data-scope-notice] ~ *").count(), 0);
+    await page.locator('#component-hero [data-docs-scope="client"]').click();
     assert.ok(
       (await readStandaloneHtml(page, "hero")).includes('<main class="client-theme">'),
       "Client-only export keeps its scope",
     );
     assert.deepEqual(errors, []);
     console.log(
-      "PASS: 18 Client documents; commerce, carousel timing, search, account menu, reviews, onboarding, filters, consent, sharing, standalone examples, scope boundaries and mobile modes.",
+      "PASS: 17 Client documents; commerce, carousel timing, search, account menu, reviews, onboarding, filters, consent, sharing, standalone examples, scope boundaries and mobile modes.",
     );
   } finally {
     await browser.close();

@@ -1,6 +1,6 @@
 // 컴포넌트의 독립 실행 HTML 구성
 module.exports = function readStandaloneHtml(page, key) {
-  return page.locator(`#component-${key}-code-0 code`).evaluate((code, key) => {
+  return page.locator(`#component-${key} [data-code-language=HTML] code`).evaluate((code, key) => {
     const { entries, state, getAppliedPalette, getPaletteRoles } = window.DS_DOCS;
     const { scope, implementation } = entries.find((entry) => entry.key === key);
     const theme = scope === "common" ? (state.scope === "admin" ? "admin" : "client") : scope;

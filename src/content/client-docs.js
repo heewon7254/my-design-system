@@ -1,3 +1,4 @@
+import { shareDocs } from "./share-docs";
 // 사용자 화면 예제 정의
 const DS_CLIENT_DOCS = (() => {
   /* 공용 토큰을 사용하며 브라우저 안에서 동작하는 사용자 화면 예제입니다. */
@@ -26,10 +27,7 @@ const DS_CLIENT_DOCS = (() => {
     `<div class="ds-quantity" data-client-quantity data-max="${max}"><button type="button" data-quantity-step="-1" aria-label="수량 줄이기">−</button><input class="ds-input" type="number" min="1" max="${max}" step="1" value="${value}" aria-label="구매 수량"><button type="button" data-quantity-step="1" aria-label="수량 늘리기">+</button></div><span class="ds-visually-hidden" data-quantity-status role="status"></span>`;
   // 상품 카드 마크업 생성
   const product = (sold = false) =>
-    `<article class="ds-shop-card">${art()}<div class="ds-shop-card__body"><div class="ds-cluster ds-cluster--between"><span class="ds-badge">${sold ? "품절" : "일상의 기본"}</span>${button(heart, 'data-client-favorite aria-label="데일리 토트 관심상품" aria-pressed="false"', "ds-button--neutral ds-shop-icon")}</div><h3><a class="ds-link" href="#component-cart">데일리 토트</a></h3><p class="ds-shop-muted">가볍게 들고 다니는 데일리 가방</p><p class="ds-shop-price">₩32,000 <span class="ds-shop-muted">배송비 무료</span></p>${button(sold ? "재입고 준비 중" : "장바구니에 담기", sold ? "disabled" : "data-client-add", "ds-shop-full")}</div></article>`;
-  // 구매 요약 마크업 생성
-  const purchase = () =>
-    `<div data-client-cart data-price="32000" class="ds-purchase-demo"><div class="ds-purchase-description"><span class="ds-shop-eyebrow">DAILY ESSENTIALS</span><h3>매일 함께할 가방</h3><p class="ds-shop-muted">수량을 바꾸고 주문 요약을 확인하세요.</p>${art()}</div><div class="ds-purchase-bar"><div><strong>데일리 토트</strong><p class="ds-shop-price" data-client-total>₩32,000</p></div><div>${quantity()}</div>${button("주문 요약 확인", 'data-ui-layer-open="{{id}}-order"', "ds-shop-full")}</div><dialog class="ds-dialog ds-layer" data-ui-dialog id="{{id}}-order" aria-labelledby="{{id}}-order-title"><header class="ds-layer__header"><h3 id="{{id}}-order-title">주문 요약</h3>${close()}</header><div class="ds-layer__body"><p>데일리 토트 · <span data-client-order-count>1</span>개</p><dl class="ds-description"><dt>상품 금액</dt><dd data-client-total>₩32,000</dd><dt>배송비</dt><dd>무료</dd><dt>합계</dt><dd><strong data-client-total>₩32,000</strong></dd></dl><p class="ds-help">구매 흐름 예제입니다. 결제 및 주문은 생성되지 않습니다.</p></div><footer class="ds-layer__actions">${button("계속 둘러보기", "data-ui-layer-close", "ds-button--outline ds-button--neutral")}</footer></dialog></div>`;
+    `<article class="ds-shop-card">${art()}<div class="ds-shop-card__body"><div class="ds-cluster ds-cluster--between"><span class="ds-badge">${sold ? "품절" : "일상의 기본"}</span>${button(heart, 'data-client-favorite aria-label="데일리 토트 관심상품" aria-pressed="false"', "ds-button--neutral ds-shop-icon")}</div><h3><a class="ds-link" href="#component-quantity">데일리 토트</a></h3><p class="ds-shop-muted">가볍게 들고 다니는 데일리 가방</p><p class="ds-shop-price">₩32,000 <span class="ds-shop-muted">배송비 무료</span></p>${button(sold ? "재입고 준비 중" : "장바구니에 담기", sold ? "disabled" : "data-client-add", "ds-shop-full")}</div></article>`;
   // 캐러셀 마크업 생성
   const carousel = (single = false) =>
     `<section class="ds-client-carousel" data-client-carousel role="region" aria-roledescription="캐러셀" aria-label="추천 컬렉션"><div data-client-slides>${[
@@ -157,7 +155,7 @@ const DS_CLIENT_DOCS = (() => {
       `<div class="ds-shop-demo" data-client-shop>${product()}<p class="ds-help" data-client-shop-status role="status"></p></div>`,
       `<div class="ds-shop-demo" data-client-shop>${product(true)}<p class="ds-help" data-client-shop-status role="status"></p></div>`,
       "관심상품은 토글 버튼, 상품명은 상세 링크입니다. 품절 시 담기 버튼을 비활성화합니다. 담기는 로컬 개수만 갱신하며 서버 장바구니와 연동하지 않습니다.",
-      ["cart", "quantity", "review"],
+      ["quantity", "review"],
     ),
     quantity: doc(
       "최소·최대 수량을 제한하면서 직접 입력과 증감을 함께 제공합니다.",
@@ -165,17 +163,7 @@ const DS_CLIENT_DOCS = (() => {
       `<div data-client-cart data-price="32000"><div class="ds-field"><span>구매 수량 · 최대 5개</span>${quantity()}</div><p>상품 금액 <strong data-client-total>₩32,000</strong></p></div>`,
       `<div data-client-cart data-price="32000">${quantity(1, 1)}<p class="ds-help">구매 가능 수량 1개</p></div>`,
       "정수 1~최대값을 허용합니다. 범위를 벗어나거나 소수를 입력하면 변경 완료 시 보정합니다. 경계에서는 증감 버튼을 비활성화합니다.",
-      ["cart", "input"],
-    ),
-    cart: doc(
-      "수량·배송비·최종 금액을 확인하고 다음 단계로 이동합니다.",
-      "ds-purchase-demo",
-      purchase(),
-      '<div class="ds-empty"><h3>장바구니가 비어 있어요.</h3><p>마음에 드는 상품을 찾아보세요.</p>' +
-        link("상품 둘러보기", "#component-product-card") +
-        "</div>",
-      "수량 변경 시 모든 금액과 주문 요약을 동기화합니다. 금액 예제는 배송비 무료, 할인 없음 기준입니다. 실제 세금·재고·주문 검증은 제품 서버에서 연결하세요.",
-      ["product-card", "quantity"],
+      ["input"],
     ),
     "user-menu": doc(
       "개인 메뉴를 명시적인 계정 버튼에서 엽니다.",
@@ -230,8 +218,8 @@ const DS_CLIENT_DOCS = (() => {
     gnb: doc(
       "상단 탐색과 푸터, 모바일 탐색의 기본 구조입니다.",
       "ds-client-nav",
-      `<div class="ds-client-site"><header class="ds-client-nav"><a class="ds-client-logo" href="#component-hero">DAILY</a><nav aria-label="주 메뉴"><a href="#component-product-card">컬렉션</a><a href="#component-review">리뷰</a><a href="#component-cart">장바구니</a></nav></header><div class="ds-client-site__body"><h3>당신의 일상을 위한 선택</h3><p class="ds-shop-muted">상단 메뉴와 하단 정보 영역의 간격을 확인하세요.</p></div><footer class="ds-client-footer"><strong>DAILY</strong><nav aria-label="하단 메뉴"><a href="#component-faq">고객센터</a><a href="#component-cookie">개인정보·쿠키 설정</a></nav><small>© DAILY. 예제 브랜드.</small></footer></div>`,
-      `<nav class="ds-mobile-nav" aria-label="모바일 주 메뉴"><a href="#component-hero" aria-current="page">홈</a><a href="#component-product-card">탐색</a><a href="#component-cart">장바구니</a><a href="#component-user-menu">내 정보</a></nav>`,
+      `<div class="ds-client-site"><header class="ds-client-nav"><a class="ds-client-logo" href="#component-hero">DAILY</a><nav aria-label="주 메뉴"><a href="#component-product-card">컬렉션</a><a href="#component-review">리뷰</a></nav></header><div class="ds-client-site__body"><h3>당신의 일상을 위한 선택</h3><p class="ds-shop-muted">상단 메뉴와 하단 정보 영역의 간격을 확인하세요.</p></div><footer class="ds-client-footer"><strong>DAILY</strong><nav aria-label="하단 메뉴"><a href="#component-faq">고객센터</a><a href="#component-cookie">개인정보·쿠키 설정</a></nav><small>© DAILY. 예제 브랜드.</small></footer></div>`,
+      `<nav class="ds-mobile-nav" aria-label="모바일 주 메뉴"><a href="#component-hero" aria-current="page">홈</a><a href="#component-product-card">탐색</a><a href="#component-user-menu">내 정보</a></nav>`,
       "실제 링크를 사용하며 현재 페이지에만 aria-current를 표시합니다. 모바일 탐색은 프리뷰 내 배치이며 제품에 고정할 때는 본문 하단에 같은 높이의 여백을 확보하세요.",
       ["hero", "user-menu", "search-overlay"],
       { script: null, runtime: null, dependencies: [] },
@@ -253,14 +241,7 @@ const DS_CLIENT_DOCS = (() => {
       "동의 결과는 현재 예제에서만 유지합니다. 실제 제품은 동의 범위와 보관 정책에 맞게 서비스와 연결해야 합니다. 선택 쿠키는 기본 해제 상태입니다.",
       ["modal", "selection", "banner"],
     ),
-    share: doc(
-      "사용자 클릭으로 현재 링크를 공유하거나 복사합니다.",
-      "ds-client-share",
-      `<div class="ds-stack ds-client-share" data-client-share-host><div class="ds-cluster">${button("공유하기", "data-client-share", "ds-button--outline ds-button--neutral")}${button("링크 복사", "data-client-copy", "ds-button--outline ds-button--neutral")}</div><p class="ds-help" data-client-share-status role="status"></p></div>`,
-      '<p class="ds-help">시스템 공유가 없으면 링크 복사를 시도합니다. 공유 취소는 실패 메시지로 표시하지 않습니다.</p>',
-      "공유·복사는 클릭한 경우에만 수행합니다. 브라우저가 클립보드를 허용하지 않으면 수동 복사 안내를 제공합니다.",
-      ["button", "toast", "product-card"],
-    ),
+    share: shareDocs,
     "back-to-top": {
       runtime: "client.js",
       description: "긴 콘텐츠의 시작점으로 포커스와 스크롤을 함께 이동합니다.",

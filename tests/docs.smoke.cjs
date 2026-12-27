@@ -14,12 +14,16 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(base + "?scope=compare&brand=%236750a4#component-stack");
+    await page.goto(base + "?scope=compare#component-stack");
+    await page.locator("#component-stack [data-layout-preview]").waitFor();
+    assert.equal(await page.locator("[data-docs-brand-label]").textContent(), "#092357");
+    await page.goto(base + "?scope=compare&brand=%236750a4&palette=6750a4,d8a71d,10b981#component-stack");
     const panel = "#component-stack [data-layout-preview]";
     await page
       .locator(panel + " .docs-preview-content")
       .last()
       .waitFor();
+    assert.equal(await page.locator("[data-docs-brand-label]").textContent(), "#092357");
     const scales = await page.locator(panel + " .docs-preview-content").evaluateAll((nodes) =>
       nodes.map((node) => ({
         font: getComputedStyle(node).fontSize,
@@ -35,6 +39,17 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
       ],
     );
     assert.equal(scales[0].html, scales[1].html, "Compare must use the same markup");
+    const stackGaps = await page
+      .locator(panel + " .docs-preview-content")
+      .evaluateAll((nodes) =>
+        nodes.map((node) =>
+          Array.from(node.querySelectorAll(".ds-stack"), (stack) => getComputedStyle(stack).gap),
+        ),
+      );
+    assert.deepEqual(stackGaps, [
+      ["16px", "8px", "32px"],
+      ["8px", "4px", "16px"],
+    ]);
     // 미리보기의 계산된 색상 조회
     const readColors = () =>
       page
@@ -129,6 +144,16 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
     );
     await page.locator('.docs-toolbar [data-docs-scope="client"]').click();
     await page.evaluate(() => {
+      location.hash = "component-split-layout";
+    });
+    const layoutCode = page.locator("#component-split-layout [data-code-language=React]:visible");
+    const jsx = await layoutCode.locator("code").textContent();
+    assert.match(jsx, /<SplitLayout ratio=\{40\}>/);
+    assert.match(jsx, /<SplitLayout ratio=\{60\}>/);
+    await layoutCode.locator("[data-docs-copy]").click();
+    const copiedJsx = await page.evaluate(() => navigator.clipboard.readText());
+    assert.equal(copiedJsx.replaceAll("\r\n", "\n"), jsx);
+    await page.evaluate(() => {
       location.hash = "component-split-pane";
     });
     await page.locator("#component-split-pane [data-scope-notice]").waitFor();
@@ -137,31 +162,77 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
       false,
     );
     await page.locator('#component-split-pane [data-docs-scope="admin"]').click();
-    const slider = page.locator("#component-split-pane [data-layout-preview] [data-layout-split]");
-    await slider.focus();
-    await page.keyboard.press("ArrowRight");
-    assert.equal(await slider.inputValue(), "41");
-    assert.equal(
-      await page
-        .locator("#component-split-pane [data-layout-preview] .ds-split")
-        .evaluate((node) => node.style.getPropertyValue("--ds-split-start")),
-      "41%",
+    const panes = page.locator("#component-split-pane .ds-split-pane");
+    await panes.locator("[data-panel]").first().waitFor();
+    await page.locator('.ds-split-pane[data-stacked="true"]').waitFor();
+    assert.ok(
+      await panes.evaluate((node) => {
+        const [first, last] = node.querySelectorAll("[data-panel]");
+        return last.offsetTop >= first.offsetTop + first.offsetHeight;
+      }),
     );
-    await page.locator("#component-split-pane [data-code-tab]").first().focus();
+    await page.locator("[data-docs-device]").selectOption("desktop");
+    const separator = panes.getByRole("separator", { name: "목록 너비" });
+    await separator.waitFor();
+    await page.waitForFunction(
+      () =>
+        document.querySelector(".ds-split-pane__handle")?.getAttribute("aria-valuenow") === "40",
+    );
+    const firstPane = panes.locator("[data-panel]").first();
+    const width = async () => firstPane.evaluate((el) => el.offsetWidth);
+    const initial = await width();
+    await separator.press("ArrowRight");
+    assert.ok((await width()) > initial);
+    async function drag(distance) {
+      const box = await separator.boundingBox();
+      const x = box.x + box.width / 2,
+        y = box.y + box.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + distance, y, { steps: 8 });
+      await page.mouse.up();
+      return Number(await separator.getAttribute("aria-valuenow"));
+    }
+    assert.equal(await drag(400), 65);
+    assert.equal(await drag(-600), 25);
+    const standaloneSplit = await readStandaloneHtml(page, "split-pane");
+    const exportedSplit = await browser.newPage();
+    await exportedSplit.route("**/split-test.html", (route) =>
+      route.fulfill({ contentType: "text/html", body: standaloneSplit }),
+    );
+    await exportedSplit.goto(new URL("split-test.html", base).href);
+    const handle = exportedSplit.getByRole("separator");
+    await handle.press("ArrowRight", { timeout: 6000 });
+    assert.ok(Number(await handle.getAttribute("aria-valuenow")) > 40);
+    await exportedSplit.close();
+    const reactTab = page.locator("#component-split-pane [data-code-tab]").first();
+    assert.equal(await reactTab.textContent(), "React");
+    assert.equal(await reactTab.getAttribute("aria-selected"), "true");
+    await reactTab.focus();
     await page.keyboard.press("ArrowRight");
     assert.equal(
       await page
         .locator('#component-split-pane [data-code-tab][aria-selected="true"]')
         .textContent(),
-      "CSS",
+      "HTML",
     );
-    await page.locator("#component-split-pane [data-code-tab]").first().click();
     await page
       .locator("#component-split-pane .docs-code-panel:not([hidden]) [data-docs-copy]")
       .click();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
-    assert.equal(copied, await page.locator("#component-split-pane-code-0 code").textContent());
-    assert.match(copied, /class="ds-split"/);
+    assert.equal(
+      copied.replaceAll("\r\n", "\n"),
+      await page.locator("#component-split-pane [data-code-language=HTML] code").textContent(),
+    );
+    assert.match(copied, /data-ds-split-pane/);
+    assert.match(
+      copied.replaceAll("\r\n", "\n"),
+      /\n  <div class="ds-card">목록<\/div>\n  <div class="ds-card">상세 내용<\/div>/,
+    );
+    assert.match(
+      await page.locator("#component-split-pane [data-code-language=React] code").textContent(),
+      /<SplitPane defaultSize=/,
+    );
     assert.doesNotMatch(copied, /<!doctype|<html/i);
     await page.locator("[data-docs-search]").fill("Toast");
     assert.equal(await page.locator("[data-catalogue-entry]:visible").count(), 1);
@@ -176,6 +247,7 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
       "component-cluster",
       "component-section",
       "component-divider",
+      "component-split-layout",
       "font-size",
       "semantic",
       "font-weight",
@@ -197,6 +269,17 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
         location.hash = hash;
       }, hash);
       await page.waitForFunction((hash) => document.getElementById(hash)?.checkVisibility(), hash);
+      if (hash.startsWith("component-")) {
+        const layout = page.locator("#" + hash);
+        assert.equal(await layout.locator(".docs-block").count(), 4);
+        assert.ok((await layout.locator(".docs-layout-row").count()) >= 2);
+        if (hash === "component-container") {
+          const cells = await layout
+            .locator(".docs-layout-cell")
+            .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).borderRadius));
+          assert.ok(cells.every((radius) => radius === "0px"));
+        }
+      }
     }
     await page.evaluate(() => {
       location.hash = "component-hero";
@@ -211,6 +294,7 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
       0,
       "Hero is implemented",
     );
+    await page.locator('#component-hero [data-docs-scope="client"]').click();
     await page.evaluate(() => {
       location.hash = "component-auth";
     });
@@ -245,9 +329,11 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
       route.fulfill({ contentType: "text/html", body: exported }),
     );
     await page.goto(standalone);
-    assert.equal(
-      await page.locator("main .ds-stack").evaluate((node) => getComputedStyle(node).gap),
-      "16px",
+    assert.deepEqual(
+      await page
+        .locator("main .ds-stack")
+        .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).gap)),
+      ["16px", "8px", "32px"],
     );
     assert.equal(
       await page.evaluate(() =>

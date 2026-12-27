@@ -1,3 +1,25 @@
+.ds-page-results {
+  min-height: 8rem;
+}
+.ds-page-results li {
+  padding: 12px;
+  border-bottom: 1px solid var(--ds-ui-border);
+}
+.ds-page-button {
+  min-width: 36px;
+}
+.ds-page-button:not(.ds-button) {
+  padding: 6px 10px;
+}
+.ds-button.ds-page-button[aria-current="page"] {
+  color: var(--ds-on-action);
+  background: var(--ds-color-action);
+  border-color: var(--ds-color-action);
+}
+.ds-button.ds-page-button[aria-current="page"]:hover {
+  color: var(--ds-on-action);
+  background: var(--ds-color-action-hover);
+}
 .ds-pagination-header {
   display: flex;
   flex-wrap: wrap;

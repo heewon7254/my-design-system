@@ -376,74 +376,6 @@
   font-size: 0.875em;
   overflow-wrap: anywhere;
 }
-.ds-af-choices {
-  display: grid;
-  gap: 16px;
-}
-.ds-af-choices h3 {
-  margin: 0;
-  font-size: 1em;
-}
-.ds-af-choices > button {
-  justify-self: start;
-}
-.ds-af-segment-fieldset {
-  min-width: 0;
-  border: 0;
-  margin: 0;
-  padding: 0;
-}
-.ds-af-segment-fieldset legend {
-  margin-bottom: 12px;
-  font-weight: 600;
-}
-.ds-af-segments {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  max-width: 100%;
-  padding: 4px;
-  border: 1px solid var(--ds-ui-border);
-  border-radius: var(--ds-control-radius);
-  background: var(--ds-ui-background);
-}
-.ds-af-segments label {
-  position: relative;
-  cursor: pointer;
-}
-.ds-af-segments input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-  margin: 0;
-  overflow: hidden;
-}
-.ds-af-segments span {
-  display: grid;
-  place-items: center;
-  min-height: var(--ds-control-height-sm);
-  min-width: 60px;
-  padding: 6px 16px;
-  border: 1px solid transparent;
-  border-radius: max(2px, calc(var(--ds-control-radius) - 3px));
-  color: var(--ds-ui-muted);
-}
-.ds-af-segments :checked + span {
-  color: var(--ds-color-action);
-  background: var(--ds-ui-surface);
-  border-color: var(--ds-ui-border);
-  font-weight: 600;
-  box-shadow: 0 1px 3px #0000000a;
-}
-.ds-af-segments input:focus-visible + span {
-  outline: 2px solid var(--ds-color-focus);
-  outline-offset: 2px;
-}
-.ds-af-segments input:disabled + span {
-  opacity: 0.5;
-  cursor: default;
-}
 @media (pointer: coarse) {
   .ds-af-calendar td > button {
     min-height: 44px;
@@ -461,9 +393,6 @@
   .ds-af-file-input::file-selector-button {
     min-height: 44px;
   }
-  .ds-af-segments span {
-    min-height: 44px;
-  }
 }
 @media (max-width: 480px) {
   .ds-af-dropzone {
@@ -478,13 +407,30 @@
   .ds-af-range {
     appearance: auto;
   }
-  .ds-af-calendar td[aria-selected="true"] > button,
-  .ds-af-option.is-active,
-  .ds-af-segments :checked + span {
+  .ds-af-calendar td[aria-selected="true"] > button {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .ds-af-option.is-active {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
   .ds-af-color-preview {
     forced-color-adjust: none;
+  }
+}
+
+/* 아이콘 버튼과 선택 칩 */
+.ds-button.ds-af-icon {
+  width: var(--ds-control-height-sm);
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  font-size: 1.5em;
+}
+@media (pointer: coarse) {
+  .ds-button.ds-af-icon {
+    min-height: 44px;
+    width: 44px;
   }
 }

@@ -5,13 +5,14 @@
 Getting Started, 여섯 가지 화면 패턴, Guidelines, 검증 도구, Changelog를 제공합니다.
 `guide-docs.js`는 문서 전용이며 제품 배포에는 포함하지 않습니다. 패턴은 로컬 데모로,
 인증·저장·실제 결제 API는 제품에서 연결합니다. 준비 중인 항목은 Changelog에서 확인합니다.
-Date Picker는 로컬 Flatpickr와 `date-picker.js`로 날짜 선택·초점 복귀·모바일 팝업을 제공합니다.
+Date Picker는 [React DayPicker](https://daypicker.dev/) (`@daypicker/react` 10.0.3, MIT)를 사용하며 독립 HTML에서는 React가 포함된 `date-picker.js`로 날짜 선택·초점 복귀·모바일 팝업을 제공합니다.
 
 문서는 기능별 카탈로그로 구성합니다. 헤더에서 Client / Admin / Compare,
 Desktop / Tablet / Mobile, Light / Dark를 변경합니다. Palette에서 브랜드 테마를 편집합니다. 적용된 선택값은 URL과 localStorage에
 저장하고 공유 URL을 우선 적용합니다. 브랜드색은 head 인라인 스크립트로 렌더 전에 복원합니다.
 
-- 구현한 문서: Container, Grid, Stack, Cluster, Section, Divider, Split Pane(Admin).
+- 구현한 문서: Container, Grid, Stack, Cluster, Section, Divider, Split Layout, Split Pane(Admin).
+- 고정 분할은 CSS Grid 기반 Split Layout을 사용합니다. 경계선을 드래그하거나 키보드로 조절하려면 React 공통 컴포넌트 SplitPane을 사용합니다. 크기 속성은 퍼센트 단위이며 독립 HTML에서는 두 자식 요소를 가진 `data-ds-split-pane` 컨테이너 아래에 `<script src="./split-pane.js"></script>`를 한 번 연결합니다.
 - Actions·Forms 핵심: Button, Link, Form Layout, Input/Textfield/Search, Textarea, Select,
   Checkbox/Radio/Switch를 추가했습니다. 변형·크기·상태와 전용 사용 가이드를 제공합니다.
 - forms.js는 입력별 오류 표시와 첫 오류 포커스 이동, 글자 수 카운터, 부분 선택, 로딩 잠금을 제공합니다.
@@ -102,7 +103,7 @@ Data Display·Feedback 핵심을 제공합니다. core-docs.js와 display-docs.j
 <link rel="stylesheet" href="./components.css">
 <link rel="stylesheet" href="./theme.css">
 <style>
-  :root { --ds-color-primary: #6750a4; }
+  :root { --ds-color-primary: #092357; }
 </style>
 <main class="client-theme">
   <button type="button" class="ds-button">주요 작업</button>
@@ -198,6 +199,44 @@ src/
 
 독립 실행 예제는 개발 서버와 배포 빌드에서 기존 파일명 `tokens.css`, `components.css`, `theme.css`, `forms.js` 등을 사용합니다. 배포 시 `dist/`에서 필요한 파일을 복사하세요.
 
+## 스타일을 어디에 작성할까?
+
+| 결정할 내용 | 관리 위치 | 예시 |
+| --- | --- | --- |
+| 여러 컴포넌트가 공유하는 값 | `src/styles/tokens.css`, `scope.css` | 간격 단위, 사용자·관리자별 컨트롤 높이 |
+| 컴포넌트 자체의 모양과 상태 | `src/components/common/<컴포넌트>/index.css` | Button 크기, 아이콘과 글자 간격, 비활성 상태 |
+| 자식 요소의 배치 | `src/components/product/Layout/Layout.css` | `ds-cluster--center`로 버튼 묶음 중앙 정렬 |
+| 공통 컴포넌트 사이의 간격 | `src/styles/spacing.css` | `.ds-detail-navigation + .ds-button-group` 위쪽 여백 |
+| 특정 화면의 콘텐츠 표현 | 해당 JSX 옆 CSS | `Reservation.css`의 예약 달력과 회차 선택 영역 |
+
+페이지 이름을 지워도 의미가 통하는 규칙은 기존 공통 컴포넌트와 레이아웃 옵션부터 확인합니다. 예를 들어 공지사항의 목록 버튼에는 `<Button size="lg">`를 사용하고 부모에 `ds-cluster ds-cluster--center`를 적용합니다. 페이지에서 버튼의 높이와 내부 간격을 덮어쓰지 않습니다.
+
+새 옵션은 다른 화면에서도 같은 의미와 동작으로 쓸 수 있을 때 공통으로 추가하고 문서 예제에 반영합니다. 특정 콘텐츠에만 필요한 규칙은 해당 화면에 둡니다.
+
+### 목록과 상세 화면 조립
+
+`src/components/common/Listing`에서 분류, 검색, 결과 요약, 게시판, 카드 목록을 가져옵니다. 상세 제목과 본문, 이전글·다음글은 `src/components/common/Detail`에서 가져옵니다. 화면은 데이터, 필터 상태, 이동 동작을 관리합니다.
+
+배포 파일의 `tokens.css`, `components.css`, `theme.css`를 순서대로 불러오면 다음 HTML에도 간격이 적용됩니다.
+
+```html
+<section class="client-theme">
+  <form class="ds-search-form ds-search-form--filters" role="search">
+    <label>제목<input class="ds-input" type="search" name="query"></label>
+    <button class="ds-button">검색</button>
+  </form>
+  <div class="ds-list-header">총 1건</div>
+  <div class="ds-board-list">
+    <button type="button" class="ds-board-list__item">시설 이용 안내<span>2026.12.16</span></button>
+  </div>
+  <nav class="ds-pagination ds-pagination--numbered" aria-label="페이지 이동">
+    <button class="ds-button" aria-current="page">1</button>
+  </nav>
+</section>
+```
+
+인접한 형제 요소 사이에 간격이 적용됩니다. `ds-flow`는 나머지 요소에도 기본 세로 간격이 필요할 때만 부모에 추가합니다. 같은 축에 별도의 `gap`을 주면 간격이 합산됩니다. 검색과 페이지 이동 동작은 사용하는 앱에서 연결합니다.
+
 ## Color 사용법
 
 1. 적용된 테마의 색상을 고정한 상태로 시작합니다. 색상 추가·삭제로 2–6색을 구성하고, 저장된 편집 초안이 있으면 복원합니다.
@@ -213,3 +252,11 @@ src/
 추천은 고정 색의 색상각을 바탕으로 한 규칙 방식입니다. 첫 두 색은 Primary와 Secondary, 추가 색은 Accent·Accent 2 등으로 배정합니다.
 배경·표면·본문·테두리는 모드 토큰이 결정하며, 의미 색상과 차트 2~5는 브랜드에 연동하지 않습니다.
 공유 URL은 brand와 전체 palette를 포함합니다. 다른 브라우저에서도 적용된 조합을 복원하며, 초안은 해당 브라우저에 따로 저장합니다.
+
+## 공통 컴포넌트 스타일 위치
+
+- 수정 전 해당 컴포넌트의 JSX와 `src/components/common/<이름>/index.css`를 먼저 읽는다. 기본 모양, 크기 옵션, 상태, 반응형 규칙은 해당 파일 한 곳에 둔다. 제품 CSS나 문서 CSS에서 공통 선택자를 다시 정의하지 않는다.
+- 원시 값은 `src/styles/tokens.css`, Client와 Admin별 크기 및 간격 변수는 `scope.css`, 모드와 상태 색은 `theme.css`, 공통 초기화는 `controls.css`에서 관리한다. 개별 컴포넌트는 변수를 참조한다.
+- Input과 Select의 높이, 패딩, 테두리, 포커스와 오류 상태는 각 폴더에서 수정한다. Textarea는 Input을 기반으로 여러 줄에만 필요한 스타일을 추가한다. 폼 그룹·라벨·도움말·오류 문구·버튼 배치는 `common/Form`, 검색 조합은 `common/Search`에 둔다.
+- 다른 컴포넌트를 조합할 때는 기존 옵션을 먼저 사용한다. 꼭 필요한 조합 전용 배치만 조합을 소유한 파일에 둔다. 예를 들어 달력 버튼 자리 확보는 DatePicker에서 처리한다.
+- JSX에서 공통 CSS를 불러오고 독립 HTML용 `src/styles/common.css`에도 같은 파일을 한 번 등록한다. 코드 예시에는 원본 CSS를 `?raw`로 읽어 사용한다. CSS 경로 변경 시 문서, 독립 HTML, Client와 Admin 양쪽을 검증한다.

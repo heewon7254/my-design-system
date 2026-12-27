@@ -8,7 +8,7 @@ import {
   paletteSteps,
   rgbToHsl,
 } from "../../../utils/color";
-import { paletteRoles } from "../../../app/preferences";
+import { paletteRoles, previousBrand } from "../../../app/preferences";
 
 export const presets = [
   { name: "차분한 조합", note: "가까운 색상과 낮은 채도로 편안하게", offset: 28, saturation: 32 },
@@ -160,6 +160,7 @@ export const paletteDraft = (colors) => ({
   colors: colors.map((hex) => ({ hex: normalizeHex(hex), locked: true })),
   selected: 0,
   generation: 0,
+  brandVersion: 2,
 });
 // 저장한 팔레트 초안 복원
 export function readDraft(colors) {
@@ -174,8 +175,14 @@ export function readDraft(colors) {
         (c) => typeof c.hex === "string" && normalizeHex(c.hex) && typeof c.locked === "boolean",
       )
     ) {
+      const restored = saved.colors.map((c) => ({ ...c, hex: normalizeHex(c.hex) }));
+      // 이전 초안은 색상 개수나 추천 조합에 관계없이 기존 기본 Primary만 교체한다.
+      if (saved.brandVersion !== 2 && restored[0].hex.toLowerCase() === previousBrand) {
+        restored[0].hex = normalizeHex(colors[0]);
+      }
       return {
-        colors: saved.colors.map((c) => ({ ...c, hex: normalizeHex(c.hex) })),
+        brandVersion: 2,
+        colors: restored,
         selected: Number.isInteger(saved.selected) ? clamp(saved.selected, 0, 3) : 0,
         generation: Number.isInteger(saved.generation) ? clamp(saved.generation, 0, 10000) : 0,
       };

@@ -110,14 +110,16 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
         .isChecked(),
       true,
     );
+    await page.emulateMedia({ forcedColors: "active" });
+    assert.equal(await radio.evaluate((n) => getComputedStyle(n).appearance), "auto");
+    await page.evaluate(() => { location.hash = "component-switch"; });
     const toggle = page.locator(
-      "#component-selection [data-layout-preview] .client-theme input[role=switch]",
+      "#component-switch [data-layout-preview] .client-theme input[name=push]",
     );
     await toggle.focus();
     await page.keyboard.press("Space");
     assert.equal(await toggle.isChecked(), true);
-    await page.emulateMedia({ forcedColors: "active" });
-    assert.equal(await radio.evaluate((n) => getComputedStyle(n).appearance), "auto");
+    assert.equal(await toggle.evaluate((n) => getComputedStyle(n).appearance), "auto");
     assert.deepEqual(errors, []);
     console.log(
       `PASS: ${result.seeds} seeds × Light/Dark × Client/Admin; base/hover/active text ≥ ${result.minimumText.toFixed(2)}:1, boundary ≥ ${result.minimumBoundary.toFixed(2)}:1, custom Radio, keyboard and forced colors.`,

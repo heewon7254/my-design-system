@@ -30,7 +30,14 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
     };
     for (const key of keys) {
       await open(key);
-      assert.equal(await page.locator(`#component-${key} .docs-block`).count(), 10);
+      const display = ["card", "table", "badge", "avatar", "list"].includes(key);
+      const blocks = page.locator(`#component-${key} .docs-block`);
+      assert.equal(await blocks.count(), display ? 8 : 10);
+      if (display) assert.equal(await blocks.last().locator("h2").textContent(), "8. Related Components");
+      if (key === "table" || key === "badge") {
+        const icons = page.locator(`#component-${key} [data-layout-preview] .client-theme .ds-badge svg.ds-icon`);
+        assert.equal(await icons.count(), key === "table" ? 3 : 4);
+      }
       assert.equal(
         await page.locator(`.sidebar [href="#component-${key}"] .docs-planned`).count(),
         0,

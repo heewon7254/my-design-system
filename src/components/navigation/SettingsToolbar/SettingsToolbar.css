@@ -65,7 +65,7 @@
   border-radius: 50%;
 }
 .docs-theme-edit {
-  color: #1d4ed8;
+  color: var(--guide-blue);
 }
 .docs-toolbar .docs-applied-theme output {
   display: inline;

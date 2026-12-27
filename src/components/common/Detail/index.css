@@ -1,0 +1,90 @@
+/* 게시글 상세 */
+.ds-detail-header {
+  --ds-detail-inset: clamp(12px, 3vw, 40px);
+  border-top: 2px solid var(--ds-ui-text);
+  border-bottom: 1px solid var(--ds-ui-border);
+  padding: clamp(24px, 3vw, 40px) var(--ds-detail-inset);
+  display: grid;
+  justify-items: start;
+  gap: var(--ds-space-16);
+}
+.ds-detail-header h3 {
+  margin: 0;
+  font-size: clamp(23px, 2.4vw, 32px);
+  letter-spacing: -0.035em;
+  line-height: 1.4;
+  scroll-margin-top: 92px;
+}
+.ds-detail-header dl {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  gap: 8px;
+  font-size: clamp(13px, 1.2vw, 16px);
+}
+.ds-detail-header dt {
+  color: var(--ds-ui-muted);
+}
+.ds-detail-header dd {
+  margin: 0;
+}
+.ds-detail-header dd + dt {
+  border-left: 1px solid var(--ds-ui-border);
+  padding-left: clamp(10px, 2vw, 24px);
+  margin-left: clamp(2px, 1vw, 16px);
+}
+.ds-detail-body {
+  --ds-detail-inset: clamp(12px, 3vw, 40px);
+  min-height: clamp(156px, 16vw, 240px);
+  padding: clamp(28px, 4vw, 56px) var(--ds-detail-inset);
+  font-size: clamp(16px, 1.4vw, 18px);
+  line-height: 1.9;
+}
+.ds-detail-body p {
+  margin: 0;
+  max-width: 76ch;
+}
+.ds-detail-navigation {
+  --ds-detail-inset: clamp(12px, 3vw, 40px);
+  border-top: 1px solid var(--ds-ui-border);
+}
+.ds-detail-navigation button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto 1fr auto;
+  text-align: left;
+  align-items: center;
+  gap: clamp(14px, 3vw, 40px);
+  padding: 20px var(--ds-detail-inset);
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+  border: none;
+  border-bottom: 1px solid var(--ds-ui-border);
+  cursor: pointer;
+}
+.ds-detail-navigation b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ds-detail-navigation time {
+  color: var(--ds-ui-muted);
+}
+.ds-detail-navigation button:disabled {
+  color: var(--ds-ui-muted);
+  cursor: default;
+}
+.ds-detail-navigation button:enabled:hover span {
+  color: var(--ds-color-action);
+}
+@media (max-width: 640px) {
+  .ds-detail-navigation time {
+    display: none;
+  }
+  .ds-detail-navigation button {
+    grid-template-columns: auto 1fr;
+    font-size: 15px;
+  }
+}

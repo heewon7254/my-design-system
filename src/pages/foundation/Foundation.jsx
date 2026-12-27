@@ -110,9 +110,9 @@ export const Foundation = memo(function Foundation({
           충분한 클릭 영역과 접근성 이름을 함께 제공합니다.
         </p>
         <div className="hero__status">
-          <span className="status-chip">16 / 20 / 24 / 32px</span>
+          <span className="status-chip">16 / 20 / 24 / 32 / 40px</span>
           <span className="status-chip">SVG &amp; currentColor</span>
-          <span className="status-chip">Accessible labels</span>
+          <span className="status-chip">24px 기준 선 두께 1.6px</span>
         </div>
       </section>
 

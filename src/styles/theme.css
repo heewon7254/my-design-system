@@ -2,7 +2,7 @@
 
 /* 브랜드와 색상 모드를 정의합니다. components.css의 테마 클래스는 화면 밀도를 제어합니다. */
 :root {
-  --ds-color-primary: #6750a4;
+  --ds-color-primary: #092357;
   --ds-color-secondary: #d8a71d;
   --ds-color-accent: #10b981;
   --ds-on-primary: #ffffff;
@@ -14,7 +14,7 @@
   --ds-on-warning: #111827;
   --ds-on-danger: #ffffff;
   --ds-on-info: #ffffff;
-  --ds-chart-2: #8b5cf6;
+  --ds-chart-2: #2784ad;
   --ds-chart-3: #db2777;
   --ds-chart-4: #78716c;
   --ds-chart-5: #a16207;
@@ -98,6 +98,8 @@
   --ds-status-success: var(--ds-semantic-success);
   --ds-status-warning: var(--ds-semantic-warning);
   --ds-status-danger: var(--ds-semantic-danger);
+  --ds-field-error-border: color-mix(in srgb, var(--ds-status-danger) 72%, var(--ds-ui-surface));
+  --ds-field-error-text: color-mix(in srgb, var(--ds-status-danger) 86%, var(--ds-ui-surface));
   --ds-status-info: var(--ds-semantic-info);
   --ds-shadow-source: var(--ds-ui-text);
   --ds-surface-translucent: color-mix(in srgb, var(--ds-ui-surface) 88%, transparent);
@@ -109,7 +111,7 @@
 @supports (color: oklch(from red 0.5 0.1 h)) {
   :root,
   [data-color-mode="light"] {
-    --ds-color-action: oklch(from var(--ds-color-primary) clamp(0.36, l, 0.52) min(c, 0.16) h);
+    --ds-color-action: oklch(from var(--ds-color-primary) clamp(0.26, l, 0.52) min(c, 0.16) h);
   }
   [data-color-mode="dark"] {
     --ds-color-action: oklch(from var(--ds-color-primary) clamp(0.72, l, 0.82) min(c, 0.14) h);

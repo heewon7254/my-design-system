@@ -1,5 +1,10 @@
-/* Flatpickr 4.6.13에 ISO 날짜 검증, 브라우저 팝오버, 테마를 연결합니다. */
-// 날짜 선택기 연결
+import { createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { flushSync } from "react-dom";
+import { DayPicker } from "@daypicker/react";
+import { ko } from "@daypicker/react/locale";
+import { iconMarkup } from "../Icon/icons";
+
 (() => {
   const pickers = new Set();
   // 날짜 문자열 해석
@@ -18,40 +23,54 @@
   };
   // 로컬 날짜를 ISO 형식으로 변환
   const localISO = (date) =>
-    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-  // 분리된 날짜 선택기 정리
+    `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
   function pruneDetached() {
-    for (const state of pickers)
-      if (!state.input.isConnected) {
-        state.instance.destroy();
-        pickers.delete(state);
-      }
+    for (const state of pickers) {
+      if (state.input.isConnected) continue;
+      state.destroy();
+      pickers.delete(state);
+    }
   }
-  // 컴포넌트 동작 초기화
+
+  let sequence = 0;
   function init(root = document) {
     pruneDetached();
-    if (!window.flatpickr) return;
     root.querySelectorAll("[data-af-datepicker]").forEach((input) => {
-      if (input._flatpickr) return;
-      const host = input.closest(".ds-field") || input.parentElement;
-      const wrapper = document.createElement("div");
+      if (input._dsDatePicker) return;
+      const wrapper = input.closest(".ds-date-input") || document.createElement("div");
+      if (!wrapper.contains(input)) {
+        wrapper.className = "ds-date-input";
+        input.replaceWith(wrapper);
+        wrapper.append(input);
+      }
       const trigger = document.createElement("button");
-      wrapper.className = "ds-date-input";
-      input.replaceWith(wrapper);
-      wrapper.append(input, trigger);
       trigger.type = "button";
       trigger.className = "ds-date-input__trigger";
       trigger.setAttribute("aria-label", "달력 열기");
-      trigger.innerHTML =
-        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18m-12 5h.01M12 16h.01M15 16h.01"/></svg>';
-      input.type = "text";
-      input.placeholder = "YYYY-MM-DD";
+      trigger.innerHTML = iconMarkup("month", "md");
+      const calendar = document.createElement("div");
+      calendar.className = "ds-af-datepicker-calendar";
+      calendar.id = (input.id || "ds-date-" + ++sequence) + "-picker";
+      calendar.setAttribute("popover", "manual");
+      calendar.setAttribute("role", "dialog");
+      calendar.setAttribute("aria-label", "날짜 선택");
+      const mount = document.createElement("div");
+      const footer = document.createElement("div");
+      footer.className = "ds-datepicker-footer";
+      calendar.append(mount, footer);
+      wrapper.append(trigger, calendar);
+      input.placeholder ||= "YYYY-MM-DD";
       input.autocomplete = "off";
-      input.inputMode = "numeric";
-      input.setAttribute("aria-haspopup", "dialog");
-      trigger.setAttribute("aria-haspopup", "dialog");
-      let instance;
-      let returnFocus = false;
+      for (const control of [input, trigger]) {
+        control.setAttribute("aria-haspopup", "dialog");
+        control.setAttribute("aria-controls", calendar.id);
+        control.setAttribute("aria-expanded", "false");
+      }
+      const controller = new AbortController();
+      const { signal } = controller;
+      let view;
+      const isOpen = () => calendar.matches(":popover-open");
       // 날짜 형식과 선택 범위 검증
       const validate = () => {
         const value = input.value;
@@ -68,8 +87,7 @@
         return !message;
       };
       // 달력 팝오버 위치 계산
-      function place(fp) {
-        const calendar = fp.calendarContainer;
+      function place() {
         if (!calendar?.matches(":popover-open")) return;
         const r = wrapper.getBoundingClientRect();
         const edge = 12;
@@ -83,239 +101,148 @@
         calendar.style.left = `${Math.max(edge, Math.min(r.left, innerWidth - width - edge))}px`;
         calendar.style.top = `${Math.max(edge, Math.min(top, innerHeight - height - edge))}px`;
       }
-      // 달력의 선택 및 비활성 상태 반영
-      const reflect = (fp) => {
-        fp.calendarContainer.querySelectorAll(".flatpickr-day").forEach((day) => {
-          day.setAttribute("role", "button");
-          day.setAttribute("aria-pressed", String(day.classList.contains("selected")));
-          day.setAttribute("aria-disabled", String(day.classList.contains("flatpickr-disabled")));
-        });
-        validate();
-      };
-      instance = flatpickr(input, {
-        locale: flatpickr.l10ns.ko,
-        dateFormat: "Y-m-d",
-        ariaDateFormat: "Y년 n월 j일",
-        allowInput: true,
-        disableMobile: true,
-        animate: false,
-        monthSelectorType: "dropdown",
-        minDate: input.min || undefined,
-        maxDate: input.max || undefined,
-        appendTo: host,
-        ignoredFocusElements: [trigger],
-        parseDate: parse,
-        position: place,
-        clickOpens: false,
-        defaultDate: input.value || undefined,
-        // 달력 버튼과 키보드 동작 연결
-        onReady: (_, __, fp) => {
-          const calendar = fp.calendarContainer;
-          calendar.classList.add("ds-af-datepicker-calendar");
-          calendar.setAttribute("popover", "manual");
-          calendar.id = `${input.id}-picker`;
-          calendar.setAttribute("role", "dialog");
-          calendar.setAttribute("aria-label", "날짜 선택");
-          [input, trigger].forEach((control) => {
-            control.setAttribute("aria-controls", calendar.id);
-            control.setAttribute("aria-expanded", "false");
-          });
-          const footer = document.createElement("div");
-          footer.className = "ds-datepicker-footer";
-          for (const [label, action] of [
-            ["지우기", "clear"],
-            ["닫기", "close"],
-          ]) {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "ds-button ds-button--sm ds-button--outline ds-button--neutral";
-            button.textContent = label;
-            button.dataset.datepickerAction = action;
-            button.addEventListener("click", () => {
-              if (action === "clear") fp.clear();
-              returnFocus = true;
-              fp.close();
-            });
-            footer.append(button);
-          }
-          calendar.append(footer);
-          for (const [control, delta, label] of [
-            [fp.prevMonthNav, -1, "이전 달"],
-            [fp.nextMonthNav, 1, "다음 달"],
-          ]) {
-            control.setAttribute("role", "button");
-            control.tabIndex = 0;
-            control.setAttribute("aria-label", label);
-            control.addEventListener("keydown", (e) => {
-              if (["Enter", " "].includes(e.key)) {
-                e.preventDefault();
-                e.stopPropagation();
-                if (!control.classList.contains("flatpickr-disabled")) fp.changeMonth(delta);
-              }
-            });
-          }
-          calendar.addEventListener(
-            "keydown",
-            (e) => {
-              if (e.key === "Escape") {
-                e.preventDefault();
-                e.stopPropagation();
-                returnFocus = true;
-                fp.close();
-              }
-            },
-            true,
-          );
-          calendar.addEventListener("focusout", (event) =>
-            setTimeout(() => {
-              if (
-                !input.isConnected ||
-                !fp.isOpen ||
-                calendar.contains(document.activeElement) ||
-                document.activeElement === input ||
-                document.activeElement === trigger
-              )
-                return;
-              // 월을 다시 그릴 때 날짜 요소가 바뀌므로 팝오버 안에서 키보드 초점을 복원합니다.
-              if (document.activeElement === document.body && !event.target.isConnected) {
-                (
-                  calendar.querySelector(".selected:not(.flatpickr-disabled)") ||
-                  calendar.querySelector(
-                    ".flatpickr-day:not(.prevMonthDay):not(.flatpickr-disabled)",
-                  )
-                )?.focus();
-                return;
-              }
-              fp.close();
-            }, 0),
-          );
-          reflect(fp);
-        },
-        // 달력 표시와 확장 상태 반영
-        onOpen: (_, __, fp) => {
-          for (const state of pickers) if (state.instance !== fp) state.instance.close();
-          fp.calendarContainer.showPopover();
-          [input, trigger].forEach((control) => control.setAttribute("aria-expanded", "true"));
-          reflect(fp);
-          place(fp);
-        },
-        // 달력을 닫고 필요한 초점 복원
-        onClose: (_, __, fp) => {
-          if (fp.calendarContainer.matches(":popover-open")) fp.calendarContainer.hidePopover();
-          [input, trigger].forEach((control) => control.setAttribute("aria-expanded", "false"));
-          if (returnFocus) {
-            returnFocus = false;
-            input.focus({ preventScroll: true });
-          }
-          validate();
-        },
-        // 선택 날짜 변경 알림
-        onChange: (_, __, fp) => {
-          reflect(fp);
-          input.dispatchEvent(
-            new CustomEvent("ds:date-change", { bubbles: true, detail: { value: input.value } }),
-          );
-        },
-        // 월 변경 후 달력 상태 갱신
-        onMonthChange: (_, __, fp) => {
-          reflect(fp);
-          place(fp);
-        },
-        // 연도 변경 후 달력 상태 갱신
-        onYearChange: (_, __, fp) => {
-          reflect(fp);
-          place(fp);
-        },
-      });
-      // 선택 가능한 날짜 범위 갱신
-      const refreshBounds = () => {
-        const value = input.value;
-        instance.set("minDate", input.min || null);
-        instance.set("maxDate", input.max || null);
-        input.value = value;
-        validate();
-      };
-      input._dsDatePicker = { validate, refreshBounds };
-      input.addEventListener("input", validate);
-      input.addEventListener(
-        "blur",
-        (e) => {
-          if (!validate()) e.stopImmediatePropagation();
-        },
-        true,
-      );
-      input.addEventListener(
-        "keydown",
-        (e) => {
-          if (e.isComposing || e.keyCode === 229) return;
-          if (e.key === "Enter" && !validate()) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            return;
-          }
-          if (e.key === "Escape" && instance.isOpen) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            returnFocus = true;
-            instance.close();
-          }
-          if (e.key === "ArrowDown" && !instance.isOpen) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            instance.open();
-            const day =
-              instance.calendarContainer.querySelector(".selected:not(.flatpickr-disabled)") ||
-              instance.calendarContainer.querySelector(".today:not(.flatpickr-disabled)") ||
-              instance.calendarContainer.querySelector(
-                ".flatpickr-day:not(.prevMonthDay):not(.flatpickr-disabled)",
-              );
-            day?.focus();
-          }
-        },
-        true,
-      );
-      input.addEventListener("click", () => instance.open());
-      trigger.addEventListener("click", () => {
-        if (instance.isOpen) {
-          returnFocus = true;
-          instance.close();
-        } else {
-          instance.open();
-          (
-            instance.calendarContainer.querySelector(".selected:not(.flatpickr-disabled)") ||
-            instance.calendarContainer.querySelector(
-              ".flatpickr-day:not(.prevMonthDay):not(.flatpickr-disabled)",
-            )
-          )?.focus();
+
+      function close(restore = false) {
+        if (!isOpen()) return;
+        calendar.hidePopover();
+        input.setAttribute("aria-expanded", "false");
+        trigger.setAttribute("aria-expanded", "false");
+        if (restore) input.focus({ preventScroll: true });
+      }
+
+      function commit(date) {
+        const value = date ? localISO(date) : "";
+        // React의 onChange와 독립 HTML의 폼 이벤트가 같은 값을 읽도록 한다.
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, value);
+        close(true);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+        input.dispatchEvent(new CustomEvent("ds:date-change", { bubbles: true, detail: { value } }));
+      }
+
+      function renderMonth() {
+        const min = parse(input.min);
+        const max = parse(input.max);
+        const selected = parse(input.value);
+        let month = selected || new Date();
+        if (min && month < min) month = min;
+        if (max && month > max) month = max;
+        const disabled = [];
+        if (min) disabled.push({ before: min });
+        if (max) disabled.push({ after: max });
+        view ||= createRoot(mount);
+        flushSync(() => view.render(createElement(DayPicker, {
+          key: ++sequence,
+          locale: ko,
+          mode: "single",
+          required: true,
+          selected,
+          defaultMonth: month,
+          captionLayout: "dropdown",
+          startMonth: min && max && min > max ? max : min || new Date(month.getFullYear() - 100, 0),
+          endMonth: max || new Date(month.getFullYear() + 100, 11),
+          disabled,
+          onSelect: commit,
+          onMonthChange: () => requestAnimationFrame(place),
+        })));
+        place();
+      }
+
+      function open(focusDay) {
+        if (input.disabled || input.readOnly) return;
+        for (const other of pickers) if (other.input !== input) other.close();
+        if (!isOpen()) {
+          calendar.showPopover();
+          input.setAttribute("aria-expanded", "true");
+          trigger.setAttribute("aria-expanded", "true");
         }
+        renderMonth();
+        if (focusDay) {
+          const day = calendar.querySelector('.rdp-day_button[tabindex="0"]:enabled') ||
+            calendar.querySelector(".rdp-day_button:enabled");
+          day?.focus({ preventScroll: true });
+        }
+      }
+
+      for (const [action, label] of [["clear", "지우기"], ["close", "닫기"]]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "ds-button ds-button--sm ds-button--outline ds-button--neutral";
+        button.dataset.datepickerAction = action;
+        button.textContent = label;
+        button.onclick = () => action === "clear" ? commit() : close(true);
+        footer.append(button);
+      }
+      input._dsDatePicker = {
+        validate,
+        refreshBounds() {
+          validate();
+          if (isOpen()) renderMonth();
+        },
+      };
+      input.addEventListener("input", () => {
+        validate();
+        if (isOpen() && parse(input.value)) renderMonth();
+      }, { signal });
+      input.addEventListener("click", () => open(false), { signal });
+      trigger.onclick = () => isOpen() ? close(true) : open(true);
+      wrapper.addEventListener("keydown", (event) => {
+        if (event.isComposing) return;
+        if (event.key === "Escape" && isOpen()) {
+          event.preventDefault();
+          event.stopPropagation();
+          close(true);
+        } else if (event.target === input && event.key === "ArrowDown") {
+          event.preventDefault();
+          open(true);
+        } else if (event.target === input && event.key === "Enter") {
+          if (!validate()) event.preventDefault();
+          close();
+        }
+      }, { signal });
+      input.form?.addEventListener("reset", (event) => {
+        setTimeout(() => {
+          if (event.defaultPrevented || signal.aborted) return;
+          close();
+          validate();
+        });
+      }, { signal });
+      function syncDisabled() {
+        trigger.disabled = input.disabled || input.readOnly;
+        if (trigger.disabled) close();
+      }
+      const observer = new MutationObserver(syncDisabled);
+      observer.observe(input, { attributes: true, attributeFilter: ["disabled", "readonly"] });
+      syncDisabled();
+      validate();
+      pickers.add({
+        input, wrapper, close, place,
+        destroy() {
+          controller.abort();
+          observer.disconnect();
+          delete input._dsDatePicker;
+          trigger.remove();
+          calendar.remove();
+          queueMicrotask(() => view?.unmount());
+        },
       });
-      // 범위 입력의 최소·최대값을 복원한 뒤 날짜를 다시 적용합니다.
-      input.closest("form")?.addEventListener("reset", (e) =>
-        setTimeout(
-          () =>
-            setTimeout(() => {
-              if (e.defaultPrevented || !input.isConnected) return;
-              instance.setDate(input.defaultValue || [], false);
-              validate();
-              instance.close();
-            }, 0),
-          0,
-        ),
-      );
-      pickers.add({ input, instance, place });
     });
   }
-  // 열린 팝오버 위치 갱신
-  const reposition = () => {
-    for (const state of pickers) if (state.input.isConnected) state.place(state.instance);
-  };
+  function dismiss(event) {
+    for (const picker of pickers) if (!picker.wrapper.contains(event.target)) picker.close();
+  }
+  function reposition() {
+    for (const picker of pickers) picker.place();
+  }
+  document.addEventListener("pointerdown", dismiss, true);
+  document.addEventListener("focusin", dismiss, true);
   window.addEventListener("resize", reposition);
   document.addEventListener("scroll", reposition, true);
   window.addEventListener("hashchange", () => {
-    for (const state of pickers) state.instance.close();
+    for (const picker of pickers) picker.close();
+    pruneDetached();
   });
   window.DSDatePicker = { init, pruneDetached };
-  if (document.readyState === "loading")
-    document.addEventListener("DOMContentLoaded", () => init());
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => init());
   else init();
 })();

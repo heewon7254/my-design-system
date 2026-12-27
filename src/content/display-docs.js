@@ -1,3 +1,6 @@
+import { iconMarkup } from "../components/common/Icon/icons";
+import badgeCss from "../components/common/Badge/index.css?raw";
+
 // 데이터 표시와 피드백 예제 정의
 const DS_DISPLAY_DOCS = (() => {
   /* 데이터 표시와 피드백 컴포넌트의 예제입니다. */
@@ -5,8 +8,9 @@ const DS_DISPLAY_DOCS = (() => {
   const btn = (label, attrs = "", variant = "") =>
     `<button type="button" class="ds-button ${variant}" ${attrs}>${label}</button>`;
   // 배지 마크업 생성
-  const badge = (label, tone = "neutral", icon = "") =>
-    `<span class="ds-badge ds-badge--${tone}">${icon ? `<span aria-hidden="true">${icon}</span>` : ""}${label}</span>`;
+  const badgeIcons = { info: "info", success: "check", warning: "warning", danger: "blocked" };
+  const badge = (label, tone = "neutral") =>
+    `<span class="ds-badge ds-badge--${tone}">${badgeIcons[tone] ? iconMarkup(badgeIcons[tone], "sm") : ""}${label}</span>`;
   // 알림 아이콘 마크업 생성
   const alertIcon = (tone) =>
     window.DSFeedback.statusIcon(tone).outerHTML.replace("ds-toast__icon", "ds-alert__icon");
@@ -18,7 +22,7 @@ const DS_DISPLAY_DOCS = (() => {
     `<span class="ds-avatar ${extra}" role="img" aria-label="${name}">${initial}</span>`;
   // 데이터 표 마크업 생성
   const dataTable = (modifier = "") =>
-    `<div class="ds-table-wrap" tabindex="0" role="region" aria-label="프로젝트 목록, 가로 스크롤 가능"><table class="ds-table ${modifier}"><caption>프로젝트 현황</caption><thead><tr><th scope="col">프로젝트</th><th scope="col">상태</th><th scope="col">담당자</th></tr></thead><tbody><tr><th scope="row">디자인 시스템</th><td>${badge("진행 중", "info", "i")}</td><td>김민수</td></tr><tr><th scope="row">서비스 가이드</th><td>${badge("완료", "success", "✓")}</td><td>이지원</td></tr><tr><th scope="row">운영 도구</th><td>${badge("검토 필요", "warning", "!")}</td><td>박서연</td></tr></tbody></table></div>`;
+    `<div class="ds-table-wrap" tabindex="0" role="region" aria-label="프로젝트 목록, 가로 스크롤 가능"><table class="ds-table ${modifier}"><caption>프로젝트 현황</caption><thead><tr><th scope="col">프로젝트</th><th scope="col">상태</th><th scope="col">담당자</th></tr></thead><tbody><tr><th scope="row">디자인 시스템</th><td>${badge("진행 중", "info")}</td><td>김민수</td></tr><tr><th scope="row">서비스 가이드</th><td>${badge("완료", "success")}</td><td>이지원</td></tr><tr><th scope="row">운영 도구</th><td>${badge("검토 필요", "warning")}</td><td>박서연</td></tr></tbody></table></div>`;
   const skeleton =
     '<div class="ds-stack" aria-hidden="true"><div class="ds-skeleton" style="width:40%;height:1.25em"></div><div class="ds-skeleton"></div><div class="ds-skeleton" style="width:75%"></div></div>';
   // 토스트 예제 마크업 생성
@@ -48,7 +52,7 @@ const DS_DISPLAY_DOCS = (() => {
         "관련 정보를 제목·본문·액션으로 묶습니다. 카드의 넉넉한 radius는 입력·버튼과 독립적으로 유지합니다.",
       className: "ds-card",
       tokens: [...surfaceTokens, "--ds-component-elevation"],
-      markup: `<article class="ds-card ds-stack"><header class="ds-cluster ds-cluster--between"><h3>디자인 시스템</h3>${badge("진행 중", "info", "i")}</header><p>같은 토큰과 컴포넌트로 제품의 화면을 일관되게 구성합니다.</p><footer class="ds-cluster"><a class="ds-link" href="#component-table">프로젝트 현황 보기</a></footer></article>`,
+      markup: `<article class="ds-card ds-stack"><header class="ds-cluster ds-cluster--between"><h3>디자인 시스템</h3>${badge("진행 중", "info")}</header><p>같은 토큰과 컴포넌트로 제품의 화면을 일관되게 구성합니다.</p><footer class="ds-cluster"><a class="ds-link" href="#component-table">프로젝트 현황 보기</a></footer></article>`,
       variant:
         '<div class="ds-stack"><article class="ds-card ds-card--elevated"><h3>Elevated</h3><p>스코프별 그림자 강도를 적용합니다.</p></article><article class="ds-card ds-card--glass"><h3>Glass</h3><p>표면색에 맞춘 반투명 배경입니다.</p></article><a class="ds-card ds-card--interactive" href="#component-list"><h3>전체가 링크인 카드 →</h3><p>목록 문서로 이동합니다.</p></a></div>',
       states: `<div class="ds-stack"><a class="ds-card ds-card--interactive" href="#component-list" data-demo-state="hover"><h3>Hover</h3><p>이동 가능한 카드만 강조합니다.</p></a><a class="ds-card ds-card--interactive" href="#component-list" data-demo-state="focus"><h3>Focus</h3><p>Tab으로도 확인할 수 있습니다.</p></a><article class="ds-card" aria-busy="true" aria-label="프로젝트 불러오는 중">${skeleton}<span class="ds-visually-hidden">불러오는 중</span></article></div>`,
@@ -80,7 +84,7 @@ const DS_DISPLAY_DOCS = (() => {
       className: "ds-table",
       tokens: ["--ds-base-font-size", "--ds-spacing-unit", "--ds-ui-border", "--ds-color-subtle"],
       markup: dataTable(),
-      variant: `<div class="ds-stack"><table class="ds-table ds-table--form"><caption>프로젝트 기본 정보 · Form</caption><tbody><tr><th scope="row">프로젝트</th><td>디자인 시스템</td></tr><tr><th scope="row">담당자</th><td>김민수</td></tr><tr><th scope="row">상태</th><td>진행 중</td></tr></tbody></table>${dataTable("ds-table--dense")}</div>`,
+      variant: `<div class="ds-stack"><table class="ds-table ds-table--form"><caption>프로젝트 기본 정보 · Form</caption><tbody><tr><th scope="row">프로젝트</th><td>디자인 시스템</td></tr><tr><th scope="row">담당자</th><td>김민수</td></tr><tr><th scope="row">상태</th><td>${badge("진행 중", "info")}</td></tr></tbody></table>${dataTable("ds-table--dense")}</div>`,
       states: `<div class="ds-stack"><table class="ds-table"><caption>검색 결과 없음</caption><thead><tr><th scope="col">프로젝트</th><th scope="col">담당자</th></tr></thead><tbody><tr><td colspan="2">검색 조건에 맞는 프로젝트가 없습니다.</td></tr></tbody></table><div class="ds-card" aria-busy="true" aria-label="목록 불러오는 중">${skeleton}</div>${alert("danger", "목록을 불러오지 못했습니다.", "연결 상태를 확인한 뒤 다시 시도하세요.", "×")}</div>`,
       stateGuide:
         "행 Hover는 읽기 보조이며 선택 상태가 아닙니다. 작은 화면에서는 표만 가로 스크롤하며 키보드로도 이동합니다. 정렬·행 선택·고정 컬럼 등 고급 Data Grid 기능은 6단계에서 제공합니다.",
@@ -120,9 +124,9 @@ const DS_DISPLAY_DOCS = (() => {
         "--ds-status-success-text",
         "--ds-status-warning-text",
       ],
-      markup: `<div class="ds-cluster">${badge("기본")}${badge("새 소식", "brand")}${badge("완료", "success", "✓")}${badge("검토 필요", "warning", "!")}${badge("실패", "danger", "×")}${badge("진행 중", "info", "i")}</div>`,
+      markup: `<div class="ds-cluster">${badge("기본")}${badge("새 소식", "brand")}${badge("완료", "success")}${badge("검토 필요", "warning")}${badge("실패", "danger")}${badge("진행 중", "info")}</div>`,
       variant: `<div class="ds-cluster"><span class="ds-badge ds-badge--sm">Small</span><span class="ds-badge">Medium</span><span class="ds-badge ds-badge--lg">Large</span><span class="ds-tag">Design</span><span class="ds-badge ds-badge--brand" aria-label="읽지 않은 알림 128개">99+</span></div>`,
-      states: `<div class="ds-stack"><p>${badge("보관됨")} 상태를 문구로 구별합니다.</p><p>${badge("처리 중", "info", "↻")} 진행 상황은 Progress와 함께 안내할 수 있습니다.</p></div>`,
+      states: `<div class="ds-stack"><p>${badge("보관됨")} 상태를 문구로 구별합니다.</p><p>${badge("처리 중", "info")} 진행 상황은 Progress와 함께 안내할 수 있습니다.</p></div>`,
       stateGuide:
         "Badge·Tag는 정적 레이블입니다. disabled·invalid·focus를 부여하지 않습니다. 선택형 Chip이나 삭제 가능한 Tag Input은 후속 Forms 확장 범위입니다.",
       anatomy: [
@@ -134,14 +138,7 @@ const DS_DISPLAY_DOCS = (() => {
       do: "간결하고 같은 의미의 문구를 일관되게 사용하세요.",
       dont: "색상만 다른 빈 점으로 상태를 표시하거나 정적 배지를 버튼처럼 만들지 마세요.",
       related: ["alert", "table", "card"],
-      css: `.ds-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ds-spacing-unit);
-  border-radius: var(--ds-radius-full);
-  font-size: 0.875em;
-}
-/* 의미 색상 변형은 --ds-status-*-text / bg / border 토큰을 사용합니다. */`,
+      css: badgeCss,
     },
     avatar: {
       ...runtime,
@@ -227,6 +224,20 @@ const DS_DISPLAY_DOCS = (() => {
         "--ds-status-danger-text",
         "--ds-status-success-text",
       ],
+      jsx: `import { Alert } from "./components/common/Alert";
+import { Button } from "./components/common/Button";
+
+export function ReviewNotice({ onSave }) {
+  return (
+    <Alert
+      variant="warning"
+      title="변경사항이 남아 있습니다."
+      action={<Button onClick={onSave}>저장</Button>}
+    >
+      페이지를 떠나기 전에 저장하세요.
+    </Alert>
+  );
+}`,
       markup: alert(
         "info",
         "검토가 필요한 항목이 있습니다.",

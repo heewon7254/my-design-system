@@ -1,3 +1,23 @@
+.ds-toast--info {
+  --ds-feedback-text: var(--ds-status-info-text);
+  --ds-feedback-bg: var(--ds-status-info-bg);
+  --ds-feedback-border: var(--ds-status-info-border);
+}
+.ds-toast--success {
+  --ds-feedback-text: var(--ds-status-success-text);
+  --ds-feedback-bg: var(--ds-status-success-bg);
+  --ds-feedback-border: var(--ds-status-success-border);
+}
+.ds-toast--warning {
+  --ds-feedback-text: var(--ds-status-warning-text);
+  --ds-feedback-bg: var(--ds-status-warning-bg);
+  --ds-feedback-border: var(--ds-status-warning-border);
+}
+.ds-toast--danger {
+  --ds-feedback-text: var(--ds-status-danger-text);
+  --ds-feedback-bg: var(--ds-status-danger-bg);
+  --ds-feedback-border: var(--ds-status-danger-border);
+}
 .ds-toast {
   position: fixed;
   inset: auto 1rem 1rem auto;
@@ -83,4 +103,27 @@
     height: 44px;
     min-height: 44px;
   }
+}
+.ds-toast__icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 26px;
+  height: 26px;
+  margin-top: 3px;
+  border-radius: 8px;
+  color: var(--ds-feedback-text, var(--ds-status-info-text));
+  background: var(--ds-feedback-bg, var(--ds-status-info-bg));
+}
+.ds-toast__icon svg {
+  display: block;
+}
+.ds-toast__message {
+  flex: 1;
+  min-width: 0;
+  padding-block: 5px;
+  overflow-wrap: anywhere;
+  font-weight: 400;
+}
+.ds-toast__close svg {
+  display: block;
 }

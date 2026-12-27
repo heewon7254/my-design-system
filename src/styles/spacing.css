@@ -1,0 +1,94 @@
+/* 기본 세로 배치가 필요한 컨테이너에 선택적으로 적용한다. */
+.ds-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.ds-flow > :where(:not(dialog)) {
+  margin-block: 0;
+}
+.ds-flow > :where(:not(dialog)) + :where(:not(dialog)) {
+  margin-block-start: var(--ds-spacing-stack);
+}
+
+/* 검색과 결과 요약 */
+.ds-categories + .ds-search-form {
+  margin-block-start: var(--ds-space-32);
+}
+.ds-search-form + .ds-list-header {
+  margin-block-start: var(--ds-space-24);
+}
+.ds-applied-filters[hidden] + .ds-list-header {
+  margin-block-start: var(--ds-space-24);
+}
+.ds-search-form + .ds-applied-filters {
+  margin-block-start: var(--ds-space-16);
+}
+.ds-applied-filters:not([hidden]) + .ds-list-header {
+  margin-block-start: var(--ds-space-16);
+}
+
+/* 게시판 */
+.ds-list-header + .ds-board-list {
+  margin-block-start: var(--ds-space-8);
+}
+.ds-board-list + .ds-pagination {
+  margin-block-start: var(--ds-space-40);
+}
+
+/* 카드 목록 */
+.ds-list-header + .ds-card-list {
+  margin-block-start: var(--ds-space-8);
+}
+.ds-card-list + .ds-pagination {
+  margin-block-start: var(--ds-space-40);
+}
+
+/* 테이블 */
+.ds-list-header + .ds-table-wrap {
+  margin-block-start: var(--ds-space-8);
+}
+.ds-table-wrap + .ds-pagination {
+  margin-block-start: var(--ds-space-40);
+}
+
+/* 상세 */
+.ds-detail-header + .ds-detail-body {
+  margin-block-start: var(--ds-space-0);
+}
+.ds-detail-body + .ds-detail-navigation {
+  margin-block-start: var(--ds-space-0);
+}
+.ds-detail-body + .ds-button-group {
+  margin-block-start: var(--ds-space-32);
+}
+.ds-detail-navigation + .ds-button-group {
+  margin-block-start: var(--ds-space-40);
+}
+
+@media (max-width: 640px) {
+  .ds-categories + .ds-search-form {
+    margin-block-start: var(--ds-space-20);
+  }
+  .ds-search-form + .ds-list-header {
+    margin-block-start: var(--ds-space-16);
+  }
+  .ds-applied-filters[hidden] + .ds-list-header {
+    margin-block-start: var(--ds-space-16);
+  }
+  .ds-board-list + .ds-pagination {
+    margin-block-start: var(--ds-space-24);
+  }
+  .ds-card-list + .ds-pagination {
+    margin-block-start: var(--ds-space-24);
+  }
+  .ds-table-wrap + .ds-pagination {
+    margin-block-start: var(--ds-space-24);
+  }
+  .ds-detail-body + .ds-button-group {
+    margin-block-start: var(--ds-space-24);
+  }
+  .ds-detail-navigation + .ds-button-group {
+    margin-block-start: var(--ds-space-24);
+  }
+}

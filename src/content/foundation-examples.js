@@ -208,24 +208,6 @@ export const layoutExample = `/* tokens.css의 mobile-first 규칙. breakpoint �
   </div>
 </main>`;
 
-export const iconExample = `:root {
-  --ds-icon-size-sm: 16px;
-  --ds-icon-size-md: 20px;
-  --ds-icon-size-lg: 24px;
-  --ds-icon-size-xl: 32px;
-  --ds-icon-stroke-thin: 1.5;
-  --ds-icon-stroke-regular: 2;
-  --ds-icon-stroke-bold: 2.5;
-}
-/* .ds-icon은 tokens.css에서 fill:none, stroke:currentColor로 정의합니다. */
-<button type="button" class="ds-action">
-  <svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"
-       style="--ds-icon-size:var(--ds-icon-size-md)">
-    <path d="m5 12 4 4L19 6" />
-  </svg>
-  저장
-</button>`;
-
 export const motionExample = `:root {
   --ds-duration-instant: 0ms;
   --ds-duration-fast: 120ms;

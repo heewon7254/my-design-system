@@ -1,3 +1,7 @@
+import datePickerCss from "../components/common/DatePicker/index.css?raw";
+import { segmented } from "./segmented-docs.js";
+import { appliedFilters } from "./chip-markup.js";
+import chipCss from "../components/common/Chip/index.css?raw";
 // 확장 폼 예제 정의
 const DS_ADVANCED_FORM_DOCS = (() => {
   /* 확장 입력 예제입니다. 색상 필드는 문서 전체의 테마를 바꾸지 않습니다. */
@@ -5,7 +9,7 @@ const DS_ADVANCED_FORM_DOCS = (() => {
   const b = (text, attrs = "", variant = "ds-button--outline ds-button--neutral") =>
     `<button type="button" class="ds-button ${variant}" ${attrs}>${text}</button>`;
   const actions =
-    '<div class="ds-cluster"><button class="ds-button" type="submit">입력값 확인</button><button class="ds-button ds-button--outline ds-button--neutral" type="reset">초기화</button></div><p class="ds-help" role="status" data-af-form-result></p>';
+    '<div class="ds-form-actions"><button class="ds-button" type="submit">입력값 확인</button><button class="ds-button ds-button--outline ds-button--neutral" type="reset">초기화</button></div><p class="ds-help" role="status" data-af-form-result></p>';
   // 예제 양식 마크업 생성
   const form = (body, attrs = "") =>
     `<form class="ds-form" data-ds-validate data-af-form ${attrs}>${body}${actions}</form>`;
@@ -29,11 +33,11 @@ const DS_ADVANCED_FORM_DOCS = (() => {
   const upload = (required = false) =>
     `<section class="ds-af-upload" data-af-upload data-max-files="3" data-max-bytes="2097152" ${required ? "data-required" : ""}><div class="ds-af-dropzone" data-af-dropzone><strong>파일을 끌어 놓거나 선택하세요.</strong><label for="{{id}}-files">첨부파일 ${required ? "*" : "(선택)"}</label><input type="file" id="{{id}}-files" class="ds-af-file-input" accept="image/png,image/jpeg,application/pdf" multiple aria-describedby="{{id}}-files-help" data-af-file-input><p class="ds-help" id="{{id}}-files-help">PNG · JPG · PDF, 파일당 2MB 이하, 최대 3개</p></div><ul class="ds-list ds-list--plain ds-af-file-list" data-af-file-list></ul><p class="ds-help" role="status" data-af-file-status></p></section>`;
   // 태그 입력 마크업 생성
-  const tag = (initial = "") =>
-    `<div class="ds-field" data-af-tags data-initial-tags="${initial}" data-max="5" data-max-length="20"><label for="{{id}}-tags">프로젝트 태그</label><div class="ds-af-tags" data-af-tag-list></div><div class="ds-af-tag-entry"><input class="ds-input" id="{{id}}-tags" data-af-tag-input maxlength="40" placeholder="태그 입력" aria-describedby="{{id}}-tags-help">${b("추가", "data-af-tag-add")}</div><input type="hidden" name="tags" data-af-tag-value><p class="ds-help" id="{{id}}-tags-help">Enter·쉼표 또는 추가 버튼 · 태그당 20자, 최대 5개 · 중복 불가</p><p class="ds-help" role="status" data-af-tag-status></p></div>`;
+  const tag = (initial = "", chip = false) =>
+    `<div class="ds-field" data-af-tags ${chip ? "data-chip-input" : ""} data-initial-tags="${initial}" data-max="5" data-max-length="20"><label for="{{id}}-tags">프로젝트 태그</label><div class="ds-af-tags" data-af-tag-list></div><div class="ds-af-tag-entry"><input class="ds-input" id="{{id}}-tags" data-af-tag-input maxlength="40" placeholder="태그 입력" aria-describedby="{{id}}-tags-help">${b("추가", "data-af-tag-add")}</div><input type="hidden" name="tags" data-af-tag-value><p class="ds-help" id="{{id}}-tags-help">Enter·쉼표 또는 추가 버튼 · 태그당 20자, 최대 5개 · 중복 불가</p><p class="ds-help" role="status" data-af-tag-status></p></div>`;
   // 색상 입력 마크업 생성
   const colors = (disabled = false) =>
-    `<fieldset class="ds-af-color" data-af-color ${disabled ? "disabled" : ""}><legend>강조 색상</legend><div class="ds-af-color__controls"><label class="ds-af-color-native"><span class="ds-visually-hidden">색상 선택</span><input type="color" value="#6750a4" data-af-color-native></label><div class="ds-field"><label for="{{id}}-hex">HEX 값 *</label><input class="ds-input" id="{{id}}-hex" name="accent" value="#6750A4" required pattern="#[0-9a-fA-F]{6}" maxlength="7" aria-describedby="{{id}}-hex-help" data-af-color-hex data-ds-label="HEX 값"></div></div><div class="ds-cluster" aria-label="추천 색상">${["#6750A4", "#1D4ED8", "#047857", "#B45309"].map((color) => b(color, `data-af-color-preset="${color}"`, "ds-button--sm ds-button--outline ds-button--neutral")).join("")}</div><p class="ds-help" id="{{id}}-hex-help">#으로 시작하는 6자리 HEX. 이 입력은 문서 테마를 변경하지 않습니다.</p><div class="ds-af-color-preview" data-af-color-preview>선택한 색상과 자동 글자색 미리보기</div><p class="ds-help" role="status" data-af-color-status></p></fieldset>`;
+    `<fieldset class="ds-af-color" data-af-color ${disabled ? "disabled" : ""}><legend>강조 색상</legend><div class="ds-af-color__controls"><label class="ds-af-color-native"><span class="ds-visually-hidden">색상 선택</span><input type="color" value="#092357" data-af-color-native></label><div class="ds-field"><label for="{{id}}-hex">HEX 값 *</label><input class="ds-input" id="{{id}}-hex" name="accent" value="#092357" required pattern="#[0-9a-fA-F]{6}" maxlength="7" aria-describedby="{{id}}-hex-help" data-af-color-hex data-ds-label="HEX 값"></div></div><div class="ds-cluster" aria-label="추천 색상">${["#092357", "#1D4ED8", "#047857", "#B45309"].map((color) => b(color, `data-af-color-preset="${color}"`, "ds-button--sm ds-button--outline ds-button--neutral")).join("")}</div><p class="ds-help" id="{{id}}-hex-help">#으로 시작하는 6자리 HEX. 이 입력은 문서 테마를 변경하지 않습니다.</p><div class="ds-af-color-preview" data-af-color-preview>선택한 색상과 자동 글자색 미리보기</div><p class="ds-help" role="status" data-af-color-status></p></fieldset>`;
   // 슬라이더 마크업 생성
   const slider = (dual = false, disabled = false) =>
     `<div class="ds-af-slider" data-af-slider ${dual ? "data-dual" : ""}>${dual ? field("lower", "최소 예산", `<input class="ds-af-range" type="range" id="{{id}}-lower" name="minimum" min="0" max="100" step="5" value="20" data-af-range="lower">`) : ""}${field("upper", dual ? "최대 예산" : "음량", `<input class="ds-af-range" type="range" id="{{id}}-upper" name="${dual ? "maximum" : "volume"}" min="0" max="100" step="5" value="${dual ? 80 : 40}" data-af-range="upper" ${disabled ? "disabled" : ""}>`)}<output class="ds-af-range-value" for="{{id}}-upper${dual ? " {{id}}-lower" : ""}" data-af-range-output></output><p class="ds-help">${dual ? "단위: 만원 · 최소값은 최대값을 넘지 않습니다." : "5% 단위 · 방향키로 조절하고 Home/End로 처음·끝 값으로 이동합니다."}</p></div>`;
@@ -95,7 +99,7 @@ const DS_ADVANCED_FORM_DOCS = (() => {
   }
   return {
     "date-picker": doc(
-      "입력칸에서 한국어 달력을 열어 날짜를 선택합니다. Flatpickr 기반 커스텀 Date Picker입니다.",
+      "입력칸에서 한국어 달력을 열어 날짜를 선택합니다. React DayPicker 기반으로 직접 입력과 기간 선택을 지원합니다.",
       "ds-date-input",
       form(
         field(
@@ -106,13 +110,13 @@ const DS_ADVANCED_FORM_DOCS = (() => {
         ),
       ),
       dateRange,
-      "Calendar는 화면에 항상 펼쳐 두는 달력이고 Date Picker는 입력 필드에서 열고 닫는 달력입니다. Flatpickr 4.6.13을 프로젝트에 포함하며 모바일에서도 커스텀 UI를 사용합니다. min·max·필수값·실제 존재하는 날짜를 검증하고 기간 입력은 종료일의 최소값을 시작일에 맞춥니다. Escape로 닫고 원래 입력으로 복귀합니다.",
+      "Calendar는 화면에 항상 펼쳐 두는 달력이고 Date Picker는 입력 필드에서 열고 닫는 달력입니다. @daypicker/react 10.0.3 (MIT)을 사용하며 모바일에서도 커스텀 UI를 사용합니다. min·max·필수값·실제 존재하는 날짜를 검증하고 기간 입력은 종료일의 최소값을 시작일에 맞춥니다. Escape로 닫고 원래 입력으로 복귀합니다.",
       ["calendar", "time-picker", "form-layout"],
       {
-        dependencies: ["vendor/flatpickr/flatpickr.js", "vendor/flatpickr/ko.js", "date-picker.js"],
-        stylesheets: ["vendor/flatpickr/flatpickr.min.css"],
+        dependencies: ["date-picker.js"],
+        css: datePickerCss,
         script:
-          "// Flatpickr CSS → components.css → theme.css\n// forms.js → vendor/flatpickr/flatpickr.js → vendor/flatpickr/ko.js → date-picker.js → advanced-forms.js\nDSDatePicker.init(document);\nDSAdvancedForms.init(document);\n// data-af-datepicker: text 입력에 연결. min/max는 YYYY-MM-DD.\n// ds:date-change 이벤트의 detail.value로 선택한 날짜를 읽습니다.",
+          "// components.css → theme.css\n// forms.js → date-picker.js → advanced-forms.js\nDSDatePicker.init(document);\nDSAdvancedForms.init(document);\n// data-af-datepicker: text 입력에 연결. min/max는 YYYY-MM-DD.\n// ds:date-change 이벤트의 detail.value로 선택한 날짜를 읽습니다.",
       },
     ),
     "time-picker": doc(
@@ -191,22 +195,37 @@ const DS_ADVANCED_FORM_DOCS = (() => {
       "올바른 #RRGGBB 값만 미리보기에 적용합니다. 검정·흰색 중 대비가 높은 글자색과 대비 수치를 계산합니다. Palette와 분리된 제품용 필드이며 문서 테마를 변경하지 않습니다.",
       ["input", "form-layout", "selection"],
     ),
-    "chip-filter": doc(
-      "여러 조건을 독립적으로 켜고 끄는 필터 버튼입니다.",
-      "ds-af-choices",
-      `<section class="ds-af-choices" data-af-choices><h3>프로젝트 상태</h3><div class="ds-cluster">${["진행 중", "검토 중", "완료"].map((name) => b(name, 'data-af-choice aria-pressed="false"', "ds-button--outline ds-button--neutral ds-af-chip")).join("")}</div>${b("모두 해제", "data-af-choice-reset", "ds-button--sm ds-button--text ds-button--neutral")}<p class="ds-help" role="status" data-af-choice-status></p></section>`,
-      '<p class="ds-help">선택하지 않으면 전체 상태를 포함합니다. 선택한 조건은 aria-pressed로 전달하며 기본 체크박스 그룹으로도 구성할 수 있습니다.</p>',
-      "버튼 하나가 조건 하나를 토글합니다. 실제 데이터 검색과 연결할 때 ds:filter-choice-change 이벤트의 values를 사용하세요.",
-      ["filter-bar", "selection", "segmented"],
-    ),
-    segmented: doc(
-      "서로 배타적인 짧은 옵션을 라디오 그룹으로 선택합니다.",
-      "ds-af-segments",
-      `<section data-af-segments><fieldset class="ds-af-segment-fieldset"><legend>보기 방식</legend><div class="ds-af-segments">${["목록", "카드", "요약"].map((text, i) => `<label><input type="radio" name="{{id}}-view" value="${text}" ${i === 0 ? "checked" : ""}><span>${text}</span></label>`).join("")}</div></fieldset><p class="ds-help" role="status" data-af-segment-status></p></section>`,
-      `<fieldset class="ds-af-segment-fieldset" disabled><legend>보기 방식 · 비활성</legend><div class="ds-af-segments"><label><input type="radio" checked name="{{id}}-disabled-view"><span>목록</span></label><label><input type="radio" name="{{id}}-disabled-view"><span>카드</span></label></div></fieldset>`,
-      "네이티브 라디오의 Tab·방향키 조작을 유지합니다. 페이지 콘텐츠를 바꾸는 Tabs와 값 하나를 고르는 Segmented Control을 구분하세요.",
-      ["selection", "tabs", "chip-filter"],
-    ),
+    "chip-filter": {
+      ...runtime,
+      dependencies: ["chip.js"],
+      description: "조건을 선택하고 적용된 필터를 해제하거나 입력한 태그를 관리합니다.",
+      className: "ds-chip",
+      tokens: ["--ds-color-action", "--ds-color-subtle", "--ds-color-border"],
+      css: chipCss,
+      script: "// chip.js와 advanced-forms.js를 연결하세요.\nDSAdvancedForms.init(document);",
+      markup: `<div class="ds-stack">
+  <div class="ds-stack" data-af-choices>
+    <section class="ds-stack">
+      <h3>Filter Chip · 필터 선택</h3>
+      <div class="ds-chip-list" role="group" aria-label="프로젝트 상태">
+        ${["대기", "진행 중", "검토 중", "완료"].map((name, i) =>
+          `<button type="button" class="ds-chip" data-af-choice aria-pressed="${i === 1 || i === 2}">${name}</button>`
+        ).join("")}
+      </div>
+      <span class="ds-visually-hidden" role="status" data-af-choice-status></span>
+    </section>
+    <section class="ds-stack">
+      <h3>Applied Filter Chip · 적용된 조건</h3>
+      ${appliedFilters(true)}
+    </section>
+  </div>
+  <section class="ds-stack">
+    <h3>Input Chip · 태그 입력</h3>
+    ${tag("디자인,개발", true)}
+  </section>
+</div>`,
+    },
+    segmented,
   };
 })();
 

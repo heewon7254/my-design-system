@@ -12,17 +12,20 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
     await page.goto(base + "?scope=compare&mode=light&brand=%2320a07c#component-date-picker");
     let host = page.locator("#component-date-picker [data-layout-preview] .admin-theme");
     let input = host.locator("[data-af-datepicker]");
-    let calendar = host.locator(".flatpickr-calendar");
+    let calendar = host.locator(".ds-af-datepicker-calendar");
     let trigger = host.locator(".ds-date-input__trigger");
     assert.equal(await input.getAttribute("type"), "text");
-    assert.equal(await input.evaluate((n) => n._flatpickr.config.disableMobile), true);
     await host.locator("[type=submit]").click();
     assert.equal(await input.getAttribute("aria-invalid"), "true");
+    const errorMessage = host.locator(".ds-date-input + .ds-help--error");
+    assert.equal(await errorMessage.count(), 1);
+    assert.doesNotMatch(await errorMessage.textContent(), /×/);
     await trigger.click();
     assert.equal(await calendar.evaluate((n) => n.matches(":popover-open")), true);
     assert.equal(await input.getAttribute("aria-expanded"), "true");
-    await input.evaluate((n) => n._flatpickr.jumpToDate("2026-10-01"));
-    await calendar.locator('[aria-label="2026년 10월 22일"]').click();
+    await calendar.locator(".rdp-years_dropdown").selectOption("2026");
+    await calendar.locator(".rdp-months_dropdown").selectOption("9");
+    await calendar.locator('[data-day="2026-10-22"] button').click();
     assert.equal(await input.inputValue(), "2026-10-22");
     assert.equal(await calendar.isVisible(), false);
     await host.locator("[type=submit]").click();
@@ -35,7 +38,7 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
     assert.equal(await calendar.isVisible(), true);
     assert.equal(
       await calendar
-        .locator(".flatpickr-day.selected")
+        .locator(".rdp-selected button")
         .evaluate((n) => n === document.activeElement),
       true,
     );
@@ -64,9 +67,19 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
     assert.equal(await end.getAttribute("aria-invalid"), "true");
     assert.equal(await end.inputValue(), "2026-10-23");
     assert.equal(
-      await end.evaluate((n) => n._flatpickr.formatDate(n._flatpickr.config.minDate, "Y-m-d")),
+      await end.evaluate((n) => n.min),
       "2026-11-01",
     );
+    await end.press("ArrowDown");
+    assert.equal(await range.locator(".ds-af-datepicker-calendar:popover-open .rdp-months_dropdown").inputValue(), "10");
+    await page.keyboard.press("Escape");
+    await start.fill("2026-11-15");
+    await end.press("ArrowDown");
+    const popup = range.locator(".ds-af-datepicker-calendar:popover-open");
+    assert.ok(await popup.locator('[data-day="2026-11-14"] button').isDisabled());
+    assert.ok(await popup.locator('[data-day="2026-11-15"] button').isEnabled());
+    await page.keyboard.press("Escape");
+    await start.fill("2026-11-01");
     await end.fill("2026-11-03");
     await range.locator("[type=submit]").click();
     assert.match(await range.locator("[data-af-form-result]").textContent(), /2026-11-03/);
@@ -78,12 +91,12 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
         );
         return (
           n.value === "2026-10-23" &&
-          n._flatpickr.formatDate(n._flatpickr.config.minDate, "Y-m-d") === "2026-10-19"
+          n.min === "2026-10-19"
         );
       })(),
     );
     assert.equal(
-      await end.evaluate((n) => n._flatpickr.formatDate(n._flatpickr.config.minDate, "Y-m-d")),
+      await end.evaluate((n) => n.min),
       "2026-10-19",
     );
     for (const mode of ["light", "dark"]) {
@@ -94,14 +107,12 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
       await trigger.click();
       const colors = await calendar.evaluate((n) => ({
         surface: getComputedStyle(n).backgroundColor,
-        selected: getComputedStyle(n.querySelector(".selected") || n).color,
+        selected: getComputedStyle(n.querySelector(".rdp-selected") || n).color,
       }));
       assert.ok(colors.surface);
       await calendar.locator("[data-datepicker-action=close]").click();
     }
     const html = await readStandaloneHtml(page, "date-picker");
-    assert.ok(html.includes("vendor/flatpickr/flatpickr.min.css"));
-    assert.ok(html.includes("vendor/flatpickr/ko.js"));
     assert.ok(html.includes("./date-picker.js"));
     const exported = await browser.newPage();
     await exported.route("**/date-picker-preview.html", (r) =>
@@ -109,7 +120,7 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
     );
     await exported.goto(new URL("date-picker-preview.html", base).href);
     await exported.locator(".ds-date-input__trigger").click();
-    assert.equal(await exported.locator(".flatpickr-calendar").isVisible(), true);
+    assert.equal(await exported.locator(".ds-af-datepicker-calendar").isVisible(), true);
     await exported.close();
     const mobile = await browser.newPage({
       viewport: { width: 390, height: 844 },
@@ -119,21 +130,19 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
     await mobile.goto(base + "?scope=client&mode=dark#component-date-picker");
     host = mobile.locator("#component-date-picker [data-layout-preview] .client-theme");
     await host.locator(".ds-date-input__trigger").tap();
-    calendar = host.locator(".flatpickr-calendar");
+    calendar = host.locator(".ds-af-datepicker-calendar");
     assert.equal(await calendar.isVisible(), true);
     assert.equal(await host.locator("[data-af-datepicker]").getAttribute("type"), "text");
-    assert.equal(await host.locator(".flatpickr-mobile").count(), 0);
     const r = await calendar.boundingBox();
     assert.ok(r.x >= 0 && r.x + r.width <= 391 && r.y >= 0 && r.y + r.height <= 845);
     assert.equal(
       await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       true,
     );
-    await host
-      .locator("[data-af-datepicker]")
-      .evaluate((input) => input._flatpickr.jumpToDate("2026-10-01"));
+    await calendar.locator(".rdp-years_dropdown").selectOption("2026");
+    await calendar.locator(".rdp-months_dropdown").selectOption("9");
     await calendar
-      .locator(".flatpickr-day:not(.flatpickr-disabled):not(.prevMonthDay):not(.nextMonthDay)")
+      .locator(".rdp-day_button:enabled")
       .first()
       .tap();
     assert.match(await host.locator("[data-af-datepicker]").inputValue(), /^2026-10-\d{2}$/);
@@ -145,14 +154,14 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
       .first()
       .waitFor();
     assert.equal(
-      await page.locator("#component-calendar .flatpickr-calendar").count(),
+      await page.locator("#component-calendar .ds-af-datepicker-calendar").count(),
       0,
       "Inline Calendar stays independent",
     );
-    assert.equal(await page.locator(".flatpickr-calendar:popover-open").count(), 0);
+    assert.equal(await page.locator(".ds-af-datepicker-calendar:popover-open").count(), 0);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS: local Flatpickr, custom popup/keyboard/Korean dates, strict manual validation, range bounds/reset, scoped modes, standalone dependencies and custom mobile UI.",
+      "PASS: React DayPicker, custom popup/keyboard/Korean dates, strict manual validation, range bounds/reset, scoped modes, standalone dependencies and custom mobile UI.",
     );
   } finally {
     await browser.close();

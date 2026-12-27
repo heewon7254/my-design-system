@@ -1,3 +1,36 @@
+.ds-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.2em 0.65em;
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-ui-background);
+  color: var(--ds-ui-muted);
+  font-size: var(--ds-fs-sm);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.ds-badge--info {
+  --ds-feedback-text: var(--ds-status-info-text);
+  --ds-feedback-bg: var(--ds-status-info-bg);
+  --ds-feedback-border: var(--ds-status-info-border);
+}
+.ds-badge--success {
+  --ds-feedback-text: var(--ds-status-success-text);
+  --ds-feedback-bg: var(--ds-status-success-bg);
+  --ds-feedback-border: var(--ds-status-success-border);
+}
+.ds-badge--warning {
+  --ds-feedback-text: var(--ds-status-warning-text);
+  --ds-feedback-bg: var(--ds-status-warning-bg);
+  --ds-feedback-border: var(--ds-status-warning-border);
+}
+.ds-badge--danger {
+  --ds-feedback-text: var(--ds-status-danger-text);
+  --ds-feedback-bg: var(--ds-status-danger-bg);
+  --ds-feedback-border: var(--ds-status-danger-border);
+}
 .ds-badge--brand {
   color: color-mix(in srgb, var(--ds-color-action) 70%, var(--ds-ui-text));
   background: var(--ds-color-subtle);
@@ -9,7 +42,22 @@
 .ds-badge--lg {
   font-size: 1em;
 }
-.ds-badge:is(.ds-badge--info, .ds-badge--success, .ds-badge--warning, .ds-badge--danger) {
+.ds-badge.ds-badge--info {
+  color: var(--ds-feedback-text);
+  background: var(--ds-feedback-bg);
+  border-color: var(--ds-feedback-border);
+}
+.ds-badge.ds-badge--success {
+  color: var(--ds-feedback-text);
+  background: var(--ds-feedback-bg);
+  border-color: var(--ds-feedback-border);
+}
+.ds-badge.ds-badge--warning {
+  color: var(--ds-feedback-text);
+  background: var(--ds-feedback-bg);
+  border-color: var(--ds-feedback-border);
+}
+.ds-badge.ds-badge--danger {
   color: var(--ds-feedback-text);
   background: var(--ds-feedback-bg);
   border-color: var(--ds-feedback-border);

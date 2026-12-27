@@ -40,7 +40,7 @@
   --ds-primary-70: #173fae;
   --ds-primary-80: #14378f;
   --ds-primary-90: #132f73;
-  --ds-primary-100: #12295f;
+  --ds-primary-100: #092357;
 
   --ds-secondary-10: #fff8e6;
   --ds-secondary-20: #ffefbd;
@@ -113,7 +113,7 @@
   --ds-admin-caption-size: var(--ds-font-size-12);
 
   /* 팔레트 편집기와 제품 테마에서 바꿀 수 있는 의미 색상 기본값입니다. */
-  --ds-ui-primary: var(--ds-primary-60);
+  --ds-ui-primary: var(--ds-primary-100);
   --ds-ui-on-primary: var(--ds-gray-10);
   --ds-ui-surface: var(--ds-gray-10);
   --ds-ui-text: var(--ds-gray-100);
@@ -166,8 +166,9 @@
   --ds-icon-size-md: 20px;
   --ds-icon-size-lg: 24px;
   --ds-icon-size-xl: 32px;
+  --ds-icon-size-2xl: 40px;
   --ds-icon-stroke-thin: 1.5;
-  --ds-icon-stroke-regular: 2;
+  --ds-icon-stroke-regular: 1.6;
   --ds-icon-stroke-bold: 2.5;
   --ds-target-size-min: 44px;
 

@@ -1,0 +1,191 @@
+.ds-search-form--filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-16);
+  align-items: end;
+  padding: var(--ds-space-24);
+  background: var(--ds-ui-background);
+  border-radius: var(--ds-control-radius);
+}
+.ds-search-form--filters label {
+  display: grid;
+  flex: 1 1 140px;
+  min-width: 0;
+  gap: var(--ds-space-8);
+}
+.ds-search-form--keyword {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 18px;
+  background: var(--ds-ui-background);
+  border-block: 1px solid var(--ds-ui-border);
+  gap: 0;
+}
+.ds-search-form--keyword label {
+  width: min(400px, 100%);
+  min-width: 0;
+}
+.ds-search-form--keyword .ds-input {
+  height: 50px;
+  padding-right: 55px;
+  background: var(--ds-ui-surface);
+}
+.ds-search-form--keyword .ds-button {
+  width: 50px;
+  height: 48px;
+  margin-left: -51px;
+  background: none;
+  border: 0;
+  color: var(--ds-ui-text);
+  padding: 0;
+}
+.ds-search-form--keyword .ds-button:hover:not(:disabled):not([aria-disabled="true"]) {
+  color: var(--ds-on-action);
+}
+.ds-search-form--keyword .ds-button:active:not(:disabled):not([aria-disabled="true"]) {
+  color: var(--ds-on-action);
+}
+.ds-search-example {
+  container: search / inline-size;
+}
+.ds-search-form--combined {
+  display: grid;
+  grid-template-columns: minmax(7rem, 24%) 1fr auto;
+  gap: var(--ds-space-8);
+}
+.ds-search-form--panel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(248px, 1fr);
+  align-items: center;
+  gap: 12px 20px;
+  padding: 16px 20px;
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-ui-background);
+}
+.ds-search-condition {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ds-search-condition > span {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ds-search-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ds-search-actions [data-search-toggle] {
+  padding-inline: 2px;
+  gap: 4px;
+  color: var(--ds-color-action);
+}
+.ds-search-actions [aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.ds-search-filters:not([hidden]) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(248px, 1fr);
+  gap: 12px 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ds-ui-border);
+}
+.ds-search-period {
+  grid-column: span 2;
+}
+.ds-search-dates {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.ds-search-example .ds-table-wrap .ds-table {
+  min-width: 0;
+  word-break: keep-all;
+}
+.ds-search-example .ds-table td[colspan] {
+  text-align: center;
+  color: var(--ds-ui-muted);
+  padding-block: var(--ds-space-24);
+}
+.ds-search-error:not(:empty) {
+  grid-column: 1 / -1;
+  color: var(--ds-field-error-text);
+}
+.ds-search-error:empty {
+  display: none;
+}
+@container search (max-width: 940px) {
+  .ds-search-form--panel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 16px;
+  }
+  .ds-search-actions {
+    grid-column: 1 / -1;
+  }
+  .ds-search-filters:not([hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+@container search (max-width: 740px) {
+  .ds-search-form--panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ds-search-actions {
+  }
+  .ds-search-form--panel > .ds-search-condition:first-child {
+    grid-column: 1 / -1;
+  }
+  .ds-search-condition {
+    grid-template-columns: 3.75rem minmax(0, 1fr);
+  }
+}
+@container search (max-width: 470px) {
+  .ds-search-form--panel {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+  .ds-search-actions {
+    gap: 4px;
+  }
+  .ds-search-actions [data-search-toggle] {
+    margin-inline-end: auto;
+    padding-inline: 0;
+  }
+  .ds-search-filters:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ds-search-period {
+    grid-column: auto;
+  }
+  .ds-search-dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ds-search-dates > span {
+    display: none;
+  }
+}
+@container search (max-width: 400px) {
+  .ds-search-form--combined {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .ds-search-form--combined .ds-select {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .ds-search-form--keyword {
+    padding: 18px 12px;
+  }
+}

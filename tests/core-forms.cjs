@@ -10,7 +10,7 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(base + "?scope=compare#component-button");
-    const core = ["button", "link", "form-layout", "input", "textarea", "select", "selection"];
+    const core = ["button", "link", "form-layout", "input", "textarea", "select", "selection", "switch"];
     // 문서 예제 열기
     async function open(key) {
       await page.evaluate((key) => {
@@ -22,7 +22,7 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
       await open(key);
       assert.equal(
         await page.locator(`#component-${key} .docs-block`).count(),
-        ["button", "link"].includes(key) ? 4 : 10,
+        ["button", "link", "switch"].includes(key) ? 4 : 8,
       );
       const stateExample =
         key === "button"
@@ -148,21 +148,77 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
           .hasAttribute("data-ds-validated"),
     );
     assert.equal(await form.locator("[name=name]").inputValue(), "");
+    await open("search");
+    const search = page.locator("#component-search [data-layout-preview]");
+    const basic = search.locator(".ds-search-form--keyword");
+    await basic.getByRole("searchbox").fill("예약");
+    await basic.getByRole("searchbox").press("Enter");
+    assert.match(await search.locator(".client-theme [role=status]").first().textContent(), /총 2건/);
+    const combined = search.locator(".client-theme .ds-search-form--combined");
+    await combined.locator("select").selectOption("owner");
+    await combined.getByRole("searchbox").fill("예약");
+    await combined.getByRole("button").click();
+    assert.match(await search.locator(".client-theme [role=status]").last().textContent(), /총 0건/);
+    assert.equal(await search.locator(".client-theme [data-search-empty]:visible").count(), 1);
+    const panel = search.locator(".ds-search-form--panel");
+    await panel.locator("[name=team]").selectOption("운영");
+    await panel.locator("[name=status]").selectOption("완료");
+    await panel.getByRole("button", { name: "검색" }).click();
+    const summary = search.locator(".admin-theme [role=status]").last();
+    const resultTitles = panel.locator("..").locator("[data-project]:visible td:first-child");
+    assert.equal(await summary.textContent(), "총 1건");
+    assert.deepEqual(await resultTitles.allTextContents(), ["예약 안내"]);
+    const chips = panel.locator("..").locator("[data-chip-list] button");
+    assert.equal(await chips.count(), 2);
+    await panel.locator("[name=keyword]").fill("미적용");
+    await chips.filter({ hasText: "완료" }).click();
+    assert.equal(await chips.count(), 1);
+    assert.equal(await summary.textContent(), "총 2건");
+    await panel.locator("..").locator("[data-chip-clear]").click();
+    assert.equal(await chips.count(), 0);
+    assert.match(await summary.textContent(), /총 4건/);
+    await panel.locator("[name=start]").fill("2026-05-01");
+    await panel.locator("[name=priority]").selectOption("보통");
+    const toggleFilters = panel.locator("[data-search-toggle]");
+    await toggleFilters.click();
+    assert.equal(await toggleFilters.getAttribute("aria-expanded"), "false");
+    assert.equal(await panel.locator(".ds-search-filters").isVisible(), false);
+    assert.match(await toggleFilters.textContent(), /필터 열기 \(2\)/);
+    await panel.getByRole("button", { name: "검색" }).click();
+    assert.equal(await summary.textContent(), "총 1건");
+    assert.deepEqual(await resultTitles.allTextContents(), ["디자인 시스템"]);
+    await panel.getByRole("button", { name: "초기화" }).click();
+    assert.doesNotMatch(await toggleFilters.textContent(), /\(2\)/);
+    await toggleFilters.click();
+    assert.equal(await panel.locator("[name=start]").inputValue(), "");
+    await panel.locator("[name=start]").fill("2026-05-01");
+    await panel.locator("[name=end]").fill("2026-04-01");
+    await panel.getByRole("button", { name: "검색" }).click();
+    assert.match(await panel.getByRole("alert").textContent(), /종료일/);
+    await panel.getByRole("button", { name: "초기화" }).click();
+    await page.locator("[data-docs-device]").selectOption("mobile");
+    assert.equal(await search.locator("form").evaluateAll((forms) =>
+      forms.every((form) => form.scrollWidth <= form.clientWidth)), true);
+    await page.locator("[data-docs-device]").selectOption("desktop");
     await open("input");
+    assert.equal(await page.locator("#component-input [type=search]").count(), 0);
+    for (const [scope, heights] of [["client", [36, 44, 52]], ["admin", [28, 36, 44]]]) {
+      const sizes = page.locator(`#component-input [data-layout-variants] .${scope}-theme .ds-input`);
+      assert.deepEqual(await sizes.evaluateAll((fields) => fields.map((field) => field.offsetHeight)), heights);
+    }
     const inputForm = page.locator("#component-input [data-layout-preview] .client-theme form");
     const email = inputForm.locator("[name=email]");
     const helper = await email.getAttribute("aria-describedby");
     await inputForm.locator("[type=submit]").click();
     assert.ok((await email.getAttribute("aria-describedby")).includes(helper));
+    const message = inputForm.locator(".ds-help--error");
+    assert.doesNotMatch(await message.textContent(), /×/);
+    const errorBorder = await email.evaluate((n) => getComputedStyle(n).borderColor);
     await email.hover();
+    assert.equal(await email.evaluate((n) => getComputedStyle(n).borderColor), errorBorder);
     assert.equal(
-      await email.evaluate(
-        (n) =>
-          getComputedStyle(n).borderColor ===
-          getComputedStyle(n.parentElement.querySelector(".ds-help--error")).color,
-      ),
-      true,
-      "Hover preserves error border",
+      await page.locator("#component-input [data-core-states] .client-theme .ds-help--error").textContent(),
+      "이메일 형식을 확인하세요.",
     );
     await email.fill("valid@example.com");
     assert.equal(await email.getAttribute("aria-describedby"), helper);
@@ -196,10 +252,6 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
       await client.locator("input[type=radio]").first().getAttribute("name"),
       await admin.locator("input[type=radio]").first().getAttribute("name"),
     );
-    const toggle = client.locator("[role=switch]");
-    await toggle.focus();
-    await page.keyboard.press("Space");
-    assert.equal(await toggle.isChecked(), true);
     const partial = page.locator(
       "#component-selection [data-layout-variants] .client-theme [data-ds-indeterminate]",
     );
@@ -212,6 +264,15 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
       false,
       "Repeated init preserves user selection",
     );
+    await open("switch");
+    const switches = page.locator("#component-switch [data-layout-preview]");
+    const toggle = switches.locator(".client-theme").getByRole("switch", { name: "푸시 알림" });
+    await toggle.press("Space");
+    assert.equal(await toggle.isChecked(), true);
+    assert.equal(await switches.locator(".admin-theme [name=push]").isChecked(), false);
+    await switches.locator(".client-theme").getByText("푸시 알림").click();
+    assert.equal(await toggle.isChecked(), false);
+    assert.equal(await page.locator("#component-switch [data-core-states] [role=switch]:disabled").count(), 4);
     await open("form-layout");
     await page.locator("[data-docs-device]").selectOption("mobile");
     assert.equal(
@@ -250,7 +311,7 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
     );
     assert.deepEqual(errors, []);
     console.log(
-      "PASS: 7 core pages, sizes, state galleries, loading lock, validation/focus/reset, help references, counter, native Select/Switch, isolated Radio groups, mobile/Dark and exported form.",
+      "PASS: 9 core pages, search filters and reset, sizes, state galleries, loading lock, validation/focus/reset, help references, counter, native Select/Switch, isolated Radio groups, mobile/Dark and exported form.",
     );
   } finally {
     await browser.close();

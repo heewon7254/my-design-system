@@ -1,0 +1,15 @@
+.ds-icon--sm {
+  --ds-icon-size: var(--ds-icon-size-sm);
+}
+.ds-icon--md {
+  --ds-icon-size: var(--ds-icon-size-md);
+}
+.ds-icon--lg {
+  --ds-icon-size: var(--ds-icon-size-lg);
+}
+.ds-icon--xl {
+  --ds-icon-size: var(--ds-icon-size-xl);
+}
+.ds-icon--2xl {
+  --ds-icon-size: var(--ds-icon-size-2xl);
+}

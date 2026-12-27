@@ -1,60 +1,33 @@
-/* 제품에서 사용하는 기본 폼과 동작 상태를 정의합니다. */
-.ds-input,
-.ds-select {
-  line-height: 1.5;
-  padding-block: max(
-    0px,
-    calc((var(--ds-control-height) - 1.5em - 2 * var(--ds-border-width-sm)) / 2)
-  );
-}
-.ds-input,
-.ds-select {
-  --ds-control-height: var(--ds-control-height-md);
-  min-height: var(--ds-control-height);
-}
-.ds-input--sm,
-.ds-select--sm {
-  --ds-control-height: var(--ds-control-height-sm);
-}
-.ds-input--lg,
-.ds-select--lg {
-  --ds-control-height: var(--ds-control-height-lg);
-}
-@keyframes ds-busy-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.ds-input[aria-invalid="true"]:not(:disabled),
-.ds-select[aria-invalid="true"]:not(:disabled) {
-  border-color: var(--ds-status-danger);
-}
-.ds-input,
-.ds-select {
-  --ds-field-focus: var(--ds-color-focus);
-}
-:is(.ds-input, .ds-select):is([aria-invalid="true"], :user-invalid) {
-  --ds-field-focus: var(--ds-status-danger);
-}
-:is(.ds-input, .ds-select):focus:not(:disabled) {
-  outline: 2px solid transparent;
-  outline-offset: 0;
-  border-color: var(--ds-field-focus);
-  box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--ds-field-focus) var(--ds-field-focus-opacity, 18%), transparent);
-}
-@media (forced-colors: active) {
-  :is(.ds-input, .ds-select):focus:not(:disabled) {
-    outline: 2px solid Highlight;
-    outline-offset: 2px;
-    box-shadow: none;
-  }
-}
 .ds-form {
   display: grid;
   gap: var(--ds-space-24);
   min-width: 0;
   container: ds-form / inline-size;
+}
+.ds-form--panel {
+  --ds-control-radius: var(--ds-radius-sm);
+  padding: var(--ds-component-padding);
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-ui-surface);
+}
+.ds-form-group {
+  display: grid;
+  gap: var(--ds-space-16);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ds-form-group > legend {
+  padding: 0;
+  font-size: 1.25em;
+  font-weight: 700;
+}
+.ds-form-group > .ds-help {
+  margin: var(--ds-space-4) 0 var(--ds-space-8);
+  padding-bottom: var(--ds-space-16);
+  border-bottom: 1px solid var(--ds-ui-border);
 }
 .ds-fieldset {
   display: grid;
@@ -80,6 +53,11 @@
 .ds-form-grid--3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+.ds-field {
+  display: grid;
+  gap: var(--ds-spacing-unit);
+  min-width: 0;
+}
 .ds-field--horizontal {
   grid-template-columns: minmax(6em, 30%) minmax(0, 1fr);
   align-items: center;
@@ -91,18 +69,38 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: 8px;
 }
 .ds-field--inline > .ds-input {
   flex: 1 1 12rem;
   width: auto;
+}
+.ds-field--inline .ds-select {
+  width: auto;
+}
+.ds-help {
+  margin: 0;
+  font-size: 0.875em;
+}
+.ds-help--error {
+  color: var(--ds-field-error-text);
+  line-height: 1.5;
 }
 .ds-required {
   color: var(--ds-status-danger-text);
 }
 .ds-form-actions {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
   gap: var(--ds-space-8);
+}
+.ds-form--panel > .ds-form-actions {
+  padding-top: var(--ds-space-16);
+  border-top: 1px solid var(--ds-ui-border);
+}
+.ds-form--panel > [data-ds-form-result]:empty {
+  display: none;
 }
 .ds-error-summary {
   padding: var(--ds-space-16);
@@ -120,8 +118,12 @@
   outline-offset: 3px;
 }
 @container ds-preview (max-width: 560px) {
-  .ds-form-grid--2,
-  .ds-form-grid--3,
+  .ds-form-grid--2 {
+    grid-template-columns: 1fr;
+  }
+  .ds-form-grid--3 {
+    grid-template-columns: 1fr;
+  }
   .ds-field--horizontal {
     grid-template-columns: 1fr;
   }
@@ -130,8 +132,12 @@
   }
 }
 @container ds-form (max-width: 560px) {
-  .ds-form-grid--2,
-  .ds-form-grid--3,
+  .ds-form-grid--2 {
+    grid-template-columns: 1fr;
+  }
+  .ds-form-grid--3 {
+    grid-template-columns: 1fr;
+  }
   .ds-field--horizontal {
     grid-template-columns: 1fr;
   }
@@ -140,8 +146,12 @@
   }
 }
 @media (max-width: 560px) {
-  .ds-form-grid--2,
-  .ds-form-grid--3,
+  .ds-form-grid--2 {
+    grid-template-columns: 1fr;
+  }
+  .ds-form-grid--3 {
+    grid-template-columns: 1fr;
+  }
   .ds-field--horizontal {
     grid-template-columns: 1fr;
   }

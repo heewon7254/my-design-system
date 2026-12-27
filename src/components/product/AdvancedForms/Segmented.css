@@ -1,0 +1,164 @@
+.ds-segment-demo {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--ds-ui-text);
+}
+.ds-af-segment-fieldset {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.ds-af-segment-fieldset legend {
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+.ds-af-segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-control-radius);
+  background: var(--ds-ui-background);
+}
+.ds-af-segments label {
+  position: relative;
+  cursor: pointer;
+}
+.ds-af-segments input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  margin: 0;
+  overflow: hidden;
+}
+.ds-af-segments span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--ds-control-height-sm);
+  min-width: 60px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: max(2px, calc(var(--ds-control-radius) - 3px));
+  color: var(--ds-ui-muted);
+}
+.ds-af-segments :checked + span {
+  color: var(--ds-on-action);
+  background: var(--ds-color-action);
+  border-color: var(--ds-ui-border);
+  font-weight: 600;
+  box-shadow: 0 1px 3px #0000000a;
+}
+.ds-af-segments input:focus-visible + span {
+  outline: 2px solid var(--ds-color-focus);
+  outline-offset: 2px;
+}
+.ds-af-segments input:disabled + span {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Client 게시물 */
+.ds-segment-posts {
+  display: grid;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--ds-ui-border);
+}
+.ds-segment-posts[data-view="카드"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 0;
+  gap: 12px;
+}
+.ds-segment-posts li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--ds-ui-border);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.ds-segment-posts[data-view="카드"] li {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-control-radius);
+  padding: 16px;
+  background: var(--ds-ui-surface);
+}
+.ds-segment-posts small {
+  justify-self: start;
+  padding: 3px 7px;
+  background: var(--ds-color-subtle);
+  color: var(--ds-color-action);
+  border-radius: var(--ds-control-radius);
+}
+.ds-segment-posts time {
+  font-size: 0.875em;
+  color: var(--ds-ui-muted);
+}
+
+/* Admin 예약 통계 */
+.ds-segment-chart {
+  margin: 0;
+  padding: 16px;
+  background: var(--ds-ui-background);
+  border-radius: var(--ds-control-radius);
+}
+.ds-segment-chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ds-segment-chart strong {
+  font-size: 1.2em;
+}
+.ds-segment-chart ul {
+  display: flex;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-segment-chart li {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  gap: 6px;
+  font-size: 13px;
+}
+.ds-segment-chart li div {
+  width: min(60%, 48px);
+  background: var(--ds-color-action);
+  border-radius: 4px 4px 0 0;
+}
+
+/* 표현 방식 비교 */
+.ds-segment-variants {
+  display: flex;
+  gap: 20px 32px;
+  flex-wrap: wrap;
+}
+@media (pointer: coarse) {
+  .ds-af-segments span {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .ds-af-segments :checked + span {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

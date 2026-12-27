@@ -1,6 +1,8 @@
 .ds-table-wrap {
   max-width: 100%;
   overflow: auto;
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-control-radius);
 }
 .ds-table {
   width: 100%;
@@ -11,43 +13,36 @@
 .ds-table caption {
   text-align: start;
   font-weight: 700;
-  padding-block: var(--ds-spacing-unit);
+  padding: var(--ds-space-16);
 }
-.ds-table th,
+.ds-table th {
+  text-align: start;
+  padding: calc(var(--ds-spacing-unit) * 2);
+  border-bottom: 1px solid var(--ds-ui-border);
+  background: var(--ds-color-subtle);
+  font-weight: 600;
+}
 .ds-table td {
   text-align: start;
   padding: calc(var(--ds-spacing-unit) * 2);
   border-bottom: 1px solid var(--ds-ui-border);
 }
-.ds-table th {
-  background: var(--ds-color-subtle);
+.ds-table--dense th {
+  padding: var(--ds-spacing-unit) calc(var(--ds-spacing-unit) * 2);
 }
-.ds-table--dense th,
 .ds-table--dense td {
   padding: var(--ds-spacing-unit) calc(var(--ds-spacing-unit) * 2);
 }
 .ds-table--form th {
   width: 28%;
+  background: var(--ds-ui-background);
 }
 .ds-table tbody tr:hover {
   background: var(--ds-color-subtle);
 }
-.ds-table-wrap {
-  border: 1px solid var(--ds-ui-border);
-  border-radius: var(--ds-control-radius);
-}
 .ds-table-wrap .ds-table {
   min-width: 28rem;
 }
-.ds-table caption {
-  padding: var(--ds-space-16);
-}
-.ds-table th {
-  font-weight: 600;
-}
 .ds-table thead th {
-  background: var(--ds-ui-background);
-}
-.ds-table--form th {
   background: var(--ds-ui-background);
 }

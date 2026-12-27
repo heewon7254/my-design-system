@@ -1,3 +1,4 @@
+import { PatternLauncher } from "../../../pages/PatternLauncher";
 import "./Sidebar.css";
 import { useEffect, useState } from "react";
 import { entries, groups } from "../../../content/catalog";
@@ -5,7 +6,6 @@ import { colors, foundations, typography } from "../../../app/navigation";
 import { ScopeBadge, scopeLabel } from "../SettingsToolbar/SettingsToolbar";
 
 const guideLinks = {
-  patterns: "Patterns / Templates",
   guidelines: "Guidelines",
   "validation-tools": "검증 도구",
   changelog: "Changelog / 구현 현황",
@@ -37,7 +37,7 @@ function Chevron() {
 }
 
 // 문서 메뉴와 검색 표시
-export function Sidebar({ open, page, active, searchInput, onNavigate }) {
+export function Sidebar({ open, page, active, searchInput, onNavigate, settings }) {
   const [search, setSearch] = useState("");
   const [foundationOpen, setFoundationOpen] = useState(true);
   const [foundationGroups, setFoundationGroups] = useState({ typography: true, color: true });
@@ -216,6 +216,7 @@ export function Sidebar({ open, page, active, searchInput, onNavigate }) {
             })}
           </div>
         </details>
+        <PatternLauncher settings={settings} onNavigate={onNavigate} />
         {Object.entries(guideLinks).map(([id, label]) => (
           <NavLink key={id} id={id} active={active} onNavigate={onNavigate}>
             {label}

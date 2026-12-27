@@ -1,3 +1,7 @@
+import { reactExampleFor } from "./react-examples";
+import splitPaneCss from "../components/common/SplitPane/index.css?raw";
+import { layouts } from "./layout-docs.js";
+import { formatExampleHtml } from "../utils/formatExampleHtml.js";
 import { pages as guidePages } from "./guide-docs.js";
 import DS_CORE_DOCS from "./core-docs.js";
 import DS_DISPLAY_DOCS from "./display-docs.js";
@@ -26,6 +30,7 @@ const groups = [
       ["cluster", "Cluster"],
       ["section", "Section"],
       ["divider", "Divider"],
+      ["split-layout", "Split Layout"],
       ["split-pane", "Split Pane", "admin"],
     ],
   ],
@@ -37,7 +42,7 @@ const groups = [
       ["link", "Link"],
       ["fab", "FAB", "client"],
       ["back-to-top", "Back to Top", "client"],
-      ["share", "Share", "client"],
+      ["share", "Share", "common"],
     ],
   ],
   [
@@ -45,12 +50,14 @@ const groups = [
     "common",
     [
       ["form-layout", "Form Layout"],
-      ["input", "Input / Textfield / Search"],
+      ["input", "Input / Textfield"],
+      ["search", "Search"],
       ["textarea", "Textarea"],
       ["select", "Select"],
       ["combobox", "Combobox / Autocomplete / Multi-select"],
-      ["selection", "Checkbox / Radio / Switch"],
-      ["chip-filter", "Chip Filter"],
+      ["selection", "Checkbox / Radio"],
+      ["switch", "Toggle Switch"],
+      ["chip-filter", "Chip"],
       ["segmented", "Segmented Control"],
       ["date-picker", "Date Picker"],
       ["time-picker", "Time Picker"],
@@ -82,7 +89,6 @@ const groups = [
       ["image", "Image / Gallery"],
       ["icon", "Icon"],
       ["review", "Review Block", "client"],
-      ["cart", "주문 요약 / 장바구니", "client"],
     ],
   ],
   [
@@ -160,84 +166,6 @@ const groups = [
     ],
   ],
 ];
-const layouts = {
-  container: {
-    description: "콘텐츠의 최대 너비와 좌우 여백을 일정하게 유지합니다.",
-    className: "ds-container",
-    tokens: ["--ds-container-max", "--ds-container-padding"],
-    markup:
-      '<div class="ds-container"><div class="docs-demo-box">콘텐츠 영역 · 최대 75rem</div></div>',
-    variant:
-      '<div class="ds-container" style="--ds-container-max:36rem"><div class="docs-demo-box">좁은 컨테이너 · 36rem</div></div>',
-    anatomy: ["Container: 중앙 정렬과 좌우 padding", "Content: 너비가 유동적인 콘텐츠"],
-  },
-  grid: {
-    description: "화면 너비에 맞춰 콘텐츠를 열과 행으로 정렬합니다.",
-    className: "ds-grid ds-grid--auto",
-    tokens: ["--ds-grid-gutter", "--ds-grid-columns"],
-    markup:
-      '<div class="ds-grid ds-grid--auto"><div class="docs-demo-box">항목 1</div><div class="docs-demo-box">항목 2</div><div class="docs-demo-box">항목 3</div></div>',
-    variant:
-      '<div class="ds-grid" style="--ds-grid-columns:2"><div class="docs-demo-box">2열 A</div><div class="docs-demo-box">2열 B</div></div>',
-    anatomy: ["Grid: 열 정의와 gutter", "Item: min-width: 0으로 넘침 방지"],
-  },
-  stack: {
-    description: "콘텐츠를 세로로 쌓고 스코프에 맞는 간격을 적용합니다.",
-    className: "ds-stack",
-    tokens: ["--ds-space-8", "--ds-space-16", "--ds-space-32"],
-    markup:
-      '<div class="ds-stack"><div class="docs-demo-box">제목</div><div class="docs-demo-box">본문</div><div class="docs-demo-box">부가 정보</div></div>',
-    variant:
-      '<div class="ds-stack ds-stack--compact"><div class="docs-demo-box">Compact</div><div class="docs-demo-box">간격 1단위</div></div><div class="ds-stack ds-stack--loose"><div class="docs-demo-box">Loose</div><div class="docs-demo-box">간격 4단위</div></div>',
-    anatomy: ["Stack: display: grid", "Children: DOM 순서대로 세로 배치"],
-  },
-  cluster: {
-    description: "요소를 가로로 나열하고 공간이 부족하면 다음 줄로 넘깁니다.",
-    className: "ds-cluster",
-    tokens: ["--ds-space-16"],
-    markup:
-      '<div class="ds-cluster"><span class="docs-demo-box">전체</span><span class="docs-demo-box">진행 중</span><span class="docs-demo-box">완료</span><span class="docs-demo-box">보관됨</span></div>',
-    variant:
-      '<div class="ds-cluster ds-cluster--between"><span class="docs-demo-box">시작</span><span class="docs-demo-box">끝</span></div>',
-    anatomy: ["Cluster: flex + wrap", "Children: 순서를 유지하는 인라인 콘텐츠"],
-  },
-  section: {
-    description: "관련 콘텐츠를 제목과 함께 하나의 의미 있는 구획으로 묶습니다.",
-    className: "ds-section",
-    tokens: ["--ds-space-32", "--ds-fs-xl", "--ds-space-16"],
-    markup:
-      '<section class="ds-section"><h3 class="ds-section__title">프로젝트 개요</h3><p>관련된 내용을 하나의 섹션으로 묶습니다.</p></section>',
-    variant:
-      '<section class="ds-section" style="padding-block:var(--ds-space-16)"><h3 class="ds-section__title">작은 섹션</h3><p>간결한 정보 영역에 사용합니다.</p></section>',
-    anatomy: [
-      "Section: 의미 있는 section 요소",
-      "Title: 문서 위계에 맞는 heading",
-      "Body: 관련 콘텐츠",
-    ],
-  },
-  divider: {
-    description: "서로 다른 주제 사이에 구분선을 표시합니다.",
-    className: "ds-divider",
-    tokens: ["--ds-ui-border", "--ds-space-16"],
-    markup: '<div class="ds-stack"><p>기본 정보</p><hr class="ds-divider"><p>추가 정보</p></div>',
-    variant: '<hr class="ds-divider" style="border-top-style:dashed">',
-    anatomy: ["Divider: 주제 전환을 나타내는 hr 요소"],
-  },
-  "split-pane": {
-    description: "관리 화면을 목록과 상세 영역으로 나누고 비율을 조절합니다.",
-    className: "ds-split",
-    tokens: ["--ds-split-start", "--ds-space-16"],
-    markup:
-      '<div class="ds-stack"><label>목록 영역 너비 <input type="range" min="25" max="65" value="40" data-layout-split aria-label="목록 영역 너비 비율"></label><div class="ds-split"><div class="docs-demo-box">목록</div><div class="docs-demo-box">상세 내용</div></div></div>',
-    variant:
-      '<div class="ds-split" style="--ds-split-start:30%"><div class="docs-demo-box">30%</div><div class="docs-demo-box">70%</div></div>',
-    anatomy: [
-      "Control: 키보드로 조절 가능한 range",
-      "Start pane: 목록",
-      "End pane: 상세, 좁은 화면에서는 아래 배치",
-    ],
-  },
-};
 const implementations = {
   ...layouts,
   ...DS_CORE_DOCS,
@@ -310,6 +238,9 @@ const primitiveCss = {
 }
 .ds-cluster--between {
   justify-content: space-between;
+}
+.ds-cluster--center {
+  justify-content: center;
 }`,
   section: `.ds-section {
   padding-block: var(--ds-space-32);
@@ -324,7 +255,8 @@ const primitiveCss = {
   width: 100%;
   margin-block: calc(var(--ds-spacing-unit) * 3);
 }`,
-  "split-pane": `.ds-split {
+  "split-pane": splitPaneCss,
+  "split-layout": `.ds-split {
   display: grid;
   grid-template-columns: minmax(0, var(--ds-split-start, 40%)) minmax(0, 1fr);
   gap: var(--ds-space-16);
@@ -367,24 +299,21 @@ const extraPages = [
 const table = (headers, rows) =>
   `<div class="table-wrap"><table class="token-table"><thead><tr>${headers.map((v) => `<th scope="col">${esc(v)}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 // 컴포넌트별 코드 예제 구성
-export function codeExamplesFor(entry) {
+export function codeExamplesFor(entry, scope = "client") {
   const item = entry.implementation;
-  const markup = item.markup
+  const markup = (item.markupByScope?.[scope] || item.markup)
     .replaceAll(' class="docs-demo-box"', "")
     .replaceAll("{{id}}", "example-main")
     .trim();
   const css = `/* tokens.css, components.css, theme.css 순서로 불러옵니다. */\n/* 화면 밀도는 .client-theme / .admin-theme, 색상 모드는 data-color-mode로 설정합니다. */\n${item.css || primitiveCss[entry.key]}\n/* 화면 밀도 연결과 의미 색상 토큰은 components.css와 theme.css에서 정의합니다. */`;
-  const js =
-    item.script ||
-    (entry.key === "split-pane"
-      ? `document.querySelector('[data-layout-split]').addEventListener('input', event => {\n  document.querySelector('.ds-split').style.setProperty('--ds-split-start', event.target.value + '%');\n});`
-      : "// 네이티브 HTML + CSS로 동작합니다. 별도 JavaScript가 필요하지 않습니다.");
+  const js = item.script || "// 네이티브 HTML + CSS로 동작합니다. 별도 JavaScript가 필요하지 않습니다.";
   const codeExamples = [
-    ["HTML", markup],
+    ["React", item.jsx || reactExampleFor(entry, markup, scope)],
+    ["HTML", formatExampleHtml(markup)],
     ["CSS", css],
   ];
-  const compact = ["button", "link", "fab", "back-to-top"].includes(entry.key);
-  if (!compact || entry.key === "back-to-top") codeExamples.push(["JavaScript", js]);
+  const compact = entry.catalogue === "layout" || ["button", "link", "search", "switch", "chip-filter", "segmented", "fab", "share", "back-to-top"].includes(entry.key);
+  if (!compact || ["back-to-top", "share", "search", "chip-filter", "segmented"].includes(entry.key)) codeExamples.push(["JavaScript", js]);
   return { codeExamples, title: compact ? "4. 코드 예시" : "7. Code" };
 }
 

@@ -1,4 +1,34 @@
-.ds-select:not([multiple]):not([size]),
+.ds-select {
+  --ds-control-height: var(--ds-control-height-md);
+  --ds-field-focus: var(--ds-color-focus);
+  width: 100%;
+  min-width: 0;
+  min-height: var(--ds-control-height);
+  line-height: 1.5;
+  padding-block: max(
+    0px,
+    calc((var(--ds-control-height) - 1.5em - 2 * var(--ds-border-width-sm)) / 2)
+  );
+  padding-inline: calc(var(--ds-spacing-unit) * 2);
+  border: var(--ds-border-width-sm) solid var(--ds-ui-border);
+  border-radius: var(--ds-control-radius);
+  color: var(--ds-ui-text);
+  background: var(--ds-ui-surface);
+}
+.ds-select--sm {
+  --ds-control-height: var(--ds-control-height-sm);
+}
+.ds-select--lg {
+  --ds-control-height: var(--ds-control-height-lg);
+}
+.ds-select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-inline-end: calc(var(--ds-select-arrow-inset) + var(--ds-select-arrow-size) + 0.5rem);
+  background-image: var(--ds-select-arrow);
+  background-size: var(--ds-select-arrow-size) var(--ds-select-arrow-size);
+  background-position: right var(--ds-select-arrow-inset) center;
+  background-repeat: no-repeat;
+}
 .ds-select:not([multiple])[size="1"] {
   appearance: none;
   padding-inline-end: calc(var(--ds-select-arrow-inset) + var(--ds-select-arrow-size) + 0.5rem);
@@ -7,14 +37,47 @@
   background-position: right var(--ds-select-arrow-inset) center;
   background-repeat: no-repeat;
 }
-.ds-select:dir(rtl):not([multiple]):not([size]),
+.ds-select:dir(rtl):not([multiple]):not([size]) {
+  background-position: left var(--ds-select-arrow-inset) center;
+}
 .ds-select:dir(rtl):not([multiple])[size="1"] {
   background-position: left var(--ds-select-arrow-inset) center;
 }
+.ds-select:hover:not(:disabled) {
+  border-color: var(--ds-color-focus);
+}
+.ds-select[aria-invalid="true"]:not(:disabled) {
+  border-color: var(--ds-field-error-border);
+  --ds-field-focus: var(--ds-field-error-border);
+}
+.ds-select:user-invalid:not(:disabled) {
+  border-color: var(--ds-field-error-border);
+  --ds-field-focus: var(--ds-field-error-border);
+}
+.ds-select:focus:not(:disabled) {
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  border-color: var(--ds-field-focus);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--ds-field-focus) var(--ds-field-focus-opacity, 18%), transparent);
+}
 @media (forced-colors: active) {
-  .ds-select:not([multiple]):not([size]),
+  .ds-select:focus:not(:disabled) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  .ds-select:not([multiple]):not([size]) {
+    appearance: auto;
+    background-image: none;
+  }
   .ds-select:not([multiple])[size="1"] {
     appearance: auto;
     background-image: none;
+  }
+}
+@media (pointer: coarse) {
+  .ds-select {
+    min-height: max(44px, var(--ds-control-height));
   }
 }

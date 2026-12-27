@@ -77,7 +77,7 @@ const patterns = [
         '<p>총액 <output data-pattern-total>12,000원</output></p><label><input name="terms" type="checkbox" required> 주문 내용을 확인했습니다 (필수)</label>' +
         button("주문 미리보기"),
     ),
-    "component-cart",
+    "component-quantity",
   ],
   [
     "dashboard",
@@ -110,7 +110,7 @@ const install = `<link rel="stylesheet" href="./tokens.css">
 <link rel="stylesheet" href="./theme.css">
 <style>
 :root {
-  --ds-color-primary: #6750a4;
+  --ds-color-primary: #092357;
 }
 </style>
 <div data-color-mode="light">
@@ -124,7 +124,7 @@ const pages = [
     id: "getting-started",
     title: "Getting Started",
     description: "정적 파일 설치부터 제품 화면에 토큰과 테마를 연결하는 순서입니다.",
-    body: `<section class="docs-block"><h2>1. 설치와 파일 연결</h2><p>빌드 도구 없이 사용할 수 있습니다. <code>npm run build</code>로 생성한 <code>dist/</code>에서 아래 CSS·JS 파일을 복사하고 상대 경로를 배포 경로에 맞추세요. 문서 개발 서버는 <code>npm run dev</code>로 실행합니다.</p><p>연결 순서: tokens.css → 제품 토큰 재정의(선택) → components.css → theme.css. 브랜드 재정의는 :root에 지정합니다.</p></section>${code(install)}<section class="docs-block"><h2>2. 토큰·테마·스코프</h2><p><code>--ds-color-primary</code>는 브랜드 원색입니다. 버튼과 선택 상태는 <code>--ds-color-action</code> / <code>--ds-on-action</code>을 사용합니다. 성공·경고·오류는 의미색 토큰으로 구분하세요.</p><p><code>.client-theme</code> / <code>.admin-theme</code>은 밀도, 바깥의 <code>data-color-mode="light|dark"</code>는 색상 모드를 정합니다. Palette에서 테마를 적용하고 Color의 CSS를 복사하면 제품에 동일한 조합을 연결할 수 있습니다.</p><h2>3. 필요한 동작만 연결</h2><ul><li>양식 검증: forms.js + data-ds-validate</li><li>알림: feedback.js / 레이어·탐색: layers.js</li><li>Client 블록: client.js / Admin 도구: admin.js</li><li>확장 입력: advanced-forms.js</li><li>Date Picker: Flatpickr CSS → components.css → theme.css, JS는 vendor/flatpickr/flatpickr.js → vendor/flatpickr/ko.js → date-picker.js → advanced-forms.js</li></ul><p>각 컴포넌트의 HTML 탭에는 의존 파일을 포함한 독립 실행 예제가 있습니다. 동적으로 삽입했다면 해당 런타임의 init(컨테이너)를 호출하세요. ds:* 이벤트에서 제품 API를 연결합니다.</p><p>JSP와 React에서도 동일한 HTML 클래스와 토큰을 사용할 수 있습니다. DOM 교체 후에는 필요한 예제 런타임을 초기화하세요.</p><a href="#theme-bridge">Scope / Token Bridge 보기</a></section>`,
+    body: `<section class="docs-block"><h2>1. 설치와 파일 연결</h2><p>빌드 도구 없이 사용할 수 있습니다. <code>npm run build</code>로 생성한 <code>dist/</code>에서 아래 CSS·JS 파일을 복사하고 상대 경로를 배포 경로에 맞추세요. 문서 개발 서버는 <code>npm run dev</code>로 실행합니다.</p><p>연결 순서: tokens.css → 제품 토큰 재정의(선택) → components.css → theme.css. 브랜드 재정의는 :root에 지정합니다.</p></section>${code(install)}<section class="docs-block"><h2>2. 토큰·테마·스코프</h2><p><code>--ds-color-primary</code>는 브랜드 원색입니다. 버튼과 선택 상태는 <code>--ds-color-action</code> / <code>--ds-on-action</code>을 사용합니다. 성공·경고·오류는 의미색 토큰으로 구분하세요.</p><p><code>.client-theme</code> / <code>.admin-theme</code>은 밀도, 바깥의 <code>data-color-mode="light|dark"</code>는 색상 모드를 정합니다. Palette에서 테마를 적용하고 Color의 CSS를 복사하면 제품에 동일한 조합을 연결할 수 있습니다.</p><h2>3. 필요한 동작만 연결</h2><ul><li>양식 검증: forms.js + data-ds-validate</li><li>알림: feedback.js / 레이어·탐색: layers.js</li><li>Client 블록: client.js / Admin 도구: admin.js</li><li>확장 입력: advanced-forms.js</li><li>Date Picker: React DayPicker 포함 번들 date-picker.js → advanced-forms.js</li></ul><p>각 컴포넌트의 HTML 탭에는 의존 파일을 포함한 독립 실행 예제가 있습니다. 동적으로 삽입했다면 해당 런타임의 init(컨테이너)를 호출하세요. ds:* 이벤트에서 제품 API를 연결합니다.</p><p>JSP와 React에서도 동일한 HTML 클래스와 토큰을 사용할 수 있습니다. DOM 교체 후에는 필요한 예제 런타임을 초기화하세요.</p><a href="#theme-bridge">Scope / Token Bridge 보기</a></section>`,
   },
   {
     id: "patterns",

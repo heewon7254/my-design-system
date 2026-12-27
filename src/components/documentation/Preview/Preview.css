@@ -70,14 +70,13 @@
 .docs-button-gallery .docs-preview-content {
   padding: clamp(16px, 4cqi, 32px);
 }
-.docs-button-gallery__rows {
-  gap: 0;
+:where(.docs-button-gallery__row) {
+  gap: 12px;
 }
 .docs-button-gallery__row {
   display: grid;
   grid-template-columns: 5rem minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
   padding-block: 18px;
 }
 .docs-button-gallery__row + .docs-button-gallery__row {
@@ -203,4 +202,38 @@
   .docs-compare {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Share 배치 예시 */
+.docs-share-gallery {
+  display: grid;
+  gap: 28px;
+}
+.docs-share-gallery h3 {
+  margin: 0 0 14px;
+  font-size: 1.0625rem;
+}
+.docs-share-viewport {
+  /* 문서 안에서만 고정 위치의 기준을 예시 화면으로 한정한다. */
+  transform: translateZ(0);
+  overflow: hidden;
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-component-radius);
+  background: var(--ds-ui-background);
+}
+.docs-share-scroll {
+  height: 220px;
+  padding: 24px 24px 84px;
+  overflow-y: auto;
+}
+.docs-share-scroll strong {
+  font-size: 1.25rem;
+}
+.docs-share-scroll p {
+  margin: 6px 0 18px;
+  color: var(--ds-ui-muted);
+}
+.docs-share-scroll div {
+  padding: 16px 56px 16px 0;
+  border-top: 1px solid var(--ds-ui-border);
 }

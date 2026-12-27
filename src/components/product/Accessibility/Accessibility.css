@@ -8,17 +8,8 @@
   white-space: nowrap;
 }
 @media (max-width: 600px) {
-  .ds-admin-layout,
-  .ds-split {
+  .ds-admin-layout {
     grid-template-columns: 1fr;
-  }
-}
-@media (pointer: coarse) {
-  :where(.client-theme, .admin-theme) :is(.ds-button, .ds-check, .ds-input, .ds-select) {
-    min-height: 44px;
-  }
-  :where(.client-theme, .admin-theme) .ds-button--icon {
-    min-width: 44px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

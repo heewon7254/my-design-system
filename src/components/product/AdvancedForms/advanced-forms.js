@@ -497,18 +497,21 @@
     function draw() {
       list.replaceChildren();
       tags.forEach((tag) => {
-        const chip = el("span", undefined, "ds-af-tag");
-        chip.append(
-          el("span", tag),
-          removeButton(`${tag} 태그 제거`, () => {
-            tags = tags.filter((t) => t !== tag);
-            draw();
-            status.textContent = `${tag} 제거 · 태그 ${tags.length}개`;
-            input.focus();
-            emit(host, "ds:tags-change", { values: [...tags] });
-          }),
-        );
-        list.append(chip);
+        const remove = () => {
+          tags = tags.filter((t) => t !== tag);
+          draw();
+          status.textContent = `${tag} 제거 · 태그 ${tags.length}개`;
+          input.focus();
+          emit(host, "ds:tags-change", { values: [...tags] });
+        };
+        const label = tag + " 태그 제거";
+        if (host.hasAttribute("data-chip-input")) {
+          list.append(window.DSChips.removable(tag, label, remove));
+        } else {
+          const chip = el("span", undefined, "ds-af-tag");
+          chip.append(el("span", tag), removeButton(label, remove));
+          list.append(chip);
+        }
       });
       hidden.value = JSON.stringify(tags);
     }
@@ -668,19 +671,24 @@
           host.querySelector("[data-af-choice-status]").textContent = values.length
             ? `선택: ${values.join(", ")}`
             : "전체 상태";
+          const choices = host.querySelectorAll("[data-af-choice]");
+          window.DSChips.render(
+            host.querySelector("[data-applied-filters]"),
+            values.map((value) => [value, value]),
+            (key) => {
+              for (const choice of choices) {
+                if (key === null || choice.textContent === key) choice.setAttribute("aria-pressed", "false");
+              }
+              sync();
+            },
+            choices[0],
+          );
           emit(host, "ds:filter-choice-change", { values });
         }
         host.addEventListener("click", (e) => {
           const choice = e.target.closest("[data-af-choice]");
-          if (choice)
-            choice.setAttribute(
-              "aria-pressed",
-              String(choice.getAttribute("aria-pressed") !== "true"),
-            );
-          if (e.target.closest("[data-af-choice-reset]"))
-            host
-              .querySelectorAll("[data-af-choice]")
-              .forEach((b) => b.setAttribute("aria-pressed", "false"));
+          if (!choice) return;
+          choice.setAttribute("aria-pressed", String(choice.getAttribute("aria-pressed") !== "true"));
           sync();
         });
         sync();
@@ -688,13 +696,21 @@
     );
     root.querySelectorAll("[data-af-segments]").forEach((h) =>
       once(h, (host) => {
-        // 선택한 보기 상태 표시
-        const sync = () => {
-          host.querySelector("[data-af-segment-status]").textContent =
-            `${host.querySelector(":checked").value} 보기`;
-        };
-        host.addEventListener("change", sync);
-        sync();
+        const radios = host.querySelectorAll('input[type="radio"]');
+        function sync(value) {
+          for (const radio of radios) radio.checked = radio.value === value;
+          const posts = host.querySelector("[data-posts]");
+          if (posts) posts.dataset.view = value;
+          for (const chart of host.querySelectorAll("[data-period]")) {
+            chart.hidden = chart.dataset.period !== value;
+          }
+          const caption = host.querySelector("[data-period]:not([hidden]) strong");
+          host.querySelector("[data-af-segment-status]").textContent = caption
+            ? value + " 예약 " + caption.textContent
+            : value + " 보기";
+        }
+        host.addEventListener("change", (event) => sync(event.target.value));
+        sync(host.querySelector(":checked").value);
       }),
     );
     root.querySelectorAll("[data-af-form]").forEach((form) => {

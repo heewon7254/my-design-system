@@ -125,13 +125,13 @@
 }
 
 .subnav-link.is-active {
-  color: #1d4ed8;
+  color: var(--guide-blue);
   background: #f5f8ff;
   font-weight: 800;
 }
 
 .subnav-link.is-active::before {
-  background: #1d4ed8;
+  background: var(--guide-blue);
 }
 
 .soon {
@@ -241,7 +241,7 @@
 .sidebar .nav-link.is-active,
 .sidebar .subnav-link.is-active {
   color: #1646bd;
-  background: #eff6ff;
+  background: var(--guide-blue-soft);
   font-weight: 700;
 }
 .sidebar .subnav-link.is-active::before {

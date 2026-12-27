@@ -14,6 +14,11 @@
 .ds-grid--auto {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
 }
+.ds-stack {
+  display: grid;
+  gap: calc(var(--ds-spacing-unit) * 2);
+  min-width: 0;
+}
 .ds-stack--compact {
   gap: var(--ds-space-8);
 }
@@ -23,53 +28,14 @@
 .ds-cluster--between {
   justify-content: space-between;
 }
+.ds-cluster--center {
+  justify-content: center;
+}
 .ds-clamp {
   display: -webkit-box;
   -webkit-line-clamp: var(--ds-clamp-lines, 2);
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-.ds-split {
-  display: grid;
-  grid-template-columns: minmax(0, var(--ds-split-start, 40%)) minmax(0, 1fr);
-  gap: var(--ds-space-16);
-}
-@container ds-preview (max-width: 480px) {
-  .ds-split {
-    grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 480px) {
-  .ds-split {
-    grid-template-columns: 1fr;
-  }
-}
-:where(.client-theme, .admin-theme) *,
-:where(.client-theme, .admin-theme) *::before,
-:where(.client-theme, .admin-theme) *::after {
-  box-sizing: border-box;
-}
-:where(.client-theme, .admin-theme) [hidden] {
-  display: none !important;
-}
-:where(.client-theme, .admin-theme) :is(button, input, select, textarea) {
-  font: inherit;
-}
-:where(.client-theme, .admin-theme)
-  :is(button, a, input, select, textarea, summary, [tabindex]):not(.ds-input):not(
-    .ds-select
-  ):focus-visible {
-  outline: var(--ds-border-width-md) solid var(--ds-color-focus);
-  outline-offset: var(--ds-focus-offset);
-}
-:where(.client-theme, .admin-theme) :is(:disabled, [aria-disabled="true"]) {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.ds-stack {
-  display: grid;
-  gap: calc(var(--ds-spacing-unit) * 2);
-  min-width: 0;
 }
 .ds-row {
   display: flex;
@@ -83,10 +49,4 @@
   border-top: 1px solid var(--ds-ui-border);
   width: 100%;
   margin-block: calc(var(--ds-spacing-unit) * 3);
-}
-
-.ds-split {
-  display: grid;
-  grid-template-columns: var(--ds-pane-size, 35%) minmax(0, 1fr);
-  gap: var(--ds-spacing-unit);
 }

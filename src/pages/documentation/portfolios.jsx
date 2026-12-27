@@ -14,6 +14,11 @@ export const portfolios = {
           스타일과 Small·Medium·Large 크기를 지원하며, 텍스트·아이콘 조합·아이콘 전용 형태를 모두 쓸
           수 있습니다.
         </p>
+        <p>
+          Admin 테이블의 행별 아이콘 버튼은 <code>size="sm"</code>, <code>variant="text"</code>,{" "}
+          <code>iconOnly</code>를 함께 사용합니다. PC 기준 버튼은 28px, 아이콘은 16px이며
+          <code>aria-label</code>에 행 이름과 작업을 함께 적습니다.
+        </p>
       </>
     ),
     accessibility: (
@@ -56,6 +61,51 @@ export const portfolios = {
       { className: "docs-link-preview", slot: "data-layout-preview" },
       { className: "docs-link-preview", slot: "data-core-states" },
     ],
+  },
+  segmented: {
+    title: "1. 개요 및 변형",
+    overview: <p>Client에서는 같은 공지사항을 목록이나 카드로 볼 수 있습니다. Admin에서는 일간·주간·월간 예약 통계를 비교할 수 있습니다. 아래 세 가지 버튼은 같은 선택을 공유합니다.</p>,
+    accessibility: <p>Tab으로 그룹에 진입한 뒤 방향키로 선택합니다. 아이콘형에도 각 옵션의 이름을 제공하고, 보기 방식이나 기간이 바뀌면 결과를 알립니다.</p>,
+    previewSlots: [{ slot: "data-layout-preview" }, null],
+  },
+  "chip-filter": {
+    title: "1. 개요 및 변형",
+    overview: <p>프로젝트 상태를 여러 개 선택해 보세요. 선택한 조건은 아래에 칩으로 표시됩니다. 태그 입력에서는 직접 작성한 값을 칩으로 관리할 수 있습니다.</p>,
+    accessibility: <p>Tab으로 칩을 이동하고 Enter 또는 Space로 선택하거나 해제합니다. 삭제 버튼에는 항목 이름을 포함하고 마지막 조건을 해제하면 선택 영역으로 돌아갑니다.</p>,
+    previewSlots: [{ slot: "data-layout-preview" }, null],
+  },
+  search: {
+    title: "1. 개요 및 변형",
+    overview: <p>‘예약’ 또는 ‘김민지’를 검색해 보세요. Admin에서는 필터를 열어 등록일, 업무 유형, 공개 범위 등으로 결과를 좁힐 수 있습니다. 검색 후에는 필터를 닫아도 적용된 조건이 칩으로 표시됩니다. ×로 한 조건씩 해제할 수 있습니다.</p>,
+    accessibility: (
+      <p>
+        검색어 입력 후 Enter 또는 검색 버튼으로 실행합니다. 검색 항목과 입력란에 각각 이름을 제공하고
+        검색 결과 수는 표 위의 공통 <code>ListHeader</code>에서 알립니다. 결과가 없으면 표에 안내를 표시합니다. 초기화하면 모든 조건을 해제합니다.
+      </p>
+    ),
+    previewSlots: [{ slot: "data-layout-preview" }, null],
+  },
+  switch: {
+    title: "1. 개요 및 변형",
+    overview: <p>설정 이름이나 스위치를 눌러 상태를 변경해 보세요. 저장 버튼을 눌러야 반영되는 항목에는 Checkbox를 사용하세요.</p>,
+    accessibility: (
+      <p>
+        <kbd>Tab</kbd>으로 이동하고 <kbd>Space</kbd>로 전환합니다. 설정 이름은 그대로 두고
+        <code>checked</code>로 상태를 전달합니다. 아래 두 예시는 변경할 수 없는 설정입니다.
+      </p>
+    ),
+    previewSlots: [{ slot: "data-layout-preview" }, { slot: "data-core-states" }],
+  },
+  share: {
+    title: "1. 개요 및 변형",
+    overview: <p>Client에서는 본문과 테이블 행, 우측 하단 고정 버튼으로 공유합니다. Admin에서는 상세 화면과 각 행에서 링크를 바로 복사합니다.</p>,
+    accessibility: (
+      <>
+        <p>아이콘 버튼에는 공유할 대상까지 이름에 포함합니다. 고정 버튼은 하단 메뉴나 주요 작업을 가리지 않도록 배치하세요.</p>
+        <p>기기의 공유 기능이 없으면 링크를 복사합니다. 복사 결과는 화면과 스크린 리더에 함께 전달합니다.</p>
+      </>
+    ),
+    previewSlots: [{ slot: "data-layout-preview" }, null],
   },
   fab: {
     title: "1. 개요 및 변형",

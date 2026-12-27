@@ -25,7 +25,7 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
     };
     for (const key of keys) {
       await open(key);
-      assert.equal(await page.locator(`#component-${key} .docs-block`).count(), 10, key);
+      assert.equal(await page.locator(`#component-${key} .docs-block`).count(), ["chip-filter", "segmented"].includes(key) ? 4 : 8, key);
       const problems = await page.evaluate(() => {
         const ids = [...document.querySelectorAll("[id]")].map((n) => n.id);
         const missing = [
@@ -283,17 +283,32 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
       "Product color does not change brand",
     );
     host = await open("chip-filter");
+    const applied = host.locator("[data-chip-list] button");
+    assert.equal(await applied.count(), 2);
+    await applied.first().click();
+    assert.equal(await host.locator("[data-af-choice]").nth(1).getAttribute("aria-pressed"), "false");
     await host.locator("[data-af-choice]").first().click();
-    await host.locator("[data-af-choice]").nth(1).click();
-    assert.equal(await host.locator("[data-af-choice][aria-pressed=true]").count(), 2);
-    await host.locator("[data-af-choice-reset]").click();
+    assert.equal(await applied.count(), 2);
+    await host.locator("[data-chip-clear]").click();
+    await host.locator("[data-af-tag-input]").fill("테스트");
+    await host.locator("[data-af-tag-input]").press("Enter");
+    await host.getByRole("button", { name: "테스트 태그 제거" }).click();
     assert.equal(await host.locator("[data-af-choice][aria-pressed=true]").count(), 0);
     host = await open("segmented");
     await host.locator("input").first().focus();
     await page.keyboard.press("ArrowRight");
-    assert.equal(await host.locator("input:checked").inputValue(), "카드");
+    assert.equal(await host.locator('input:checked[value="카드"]').count(), 3);
+    assert.equal(await host.locator('[data-view="카드"] li').count(), 4);
+    await host.locator(".ds-segment-variants label").first().click();
+    assert.equal(await host.locator('[data-view="목록"] li').count(), 4);
+    const stats = page.locator("#component-segmented [data-layout-preview] .admin-theme");
+    for (const [period, bars, total] of [["주간", 4, "902"], ["월간", 6, "4,480"], ["일간", 7, "272"]]) {
+      await stats.locator('label[title="' + period + '"]').last().click();
+      assert.equal(await stats.locator("figure:visible li").count(), bars);
+      assert.equal(await stats.locator("figure:visible strong").textContent(), "총 " + total + "건");
+    }
     // 문서의 코드를 복사해 독립 페이지에서 실행합니다.
-    for (const key of ["calendar", "combobox", "upload", "color-picker"]) {
+    for (const key of ["segmented", "calendar", "combobox", "upload", "color-picker"]) {
       await open(key);
       const html = await readStandaloneHtml(page, key);
       assert.ok(html.includes("./advanced-forms.js"));
@@ -302,6 +317,10 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
         r.fulfill({ contentType: "text/html", body: html }),
       );
       await exported.goto(new URL("advanced-form-preview.html", base).href);
+      if (key === "segmented") {
+        await exported.locator('label[title="카드"]').first().click();
+        assert.equal(await exported.locator('[data-view="카드"] li').count(), 4);
+      }
       if (key === "calendar")
         assert.equal(await exported.locator('[data-af-days] button[tabindex="0"]').count(), 1);
       if (key === "combobox") {

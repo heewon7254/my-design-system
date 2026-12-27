@@ -1,6 +1,3 @@
-import "../../../../vendor/flatpickr/flatpickr.min.css";
-import "../../../../vendor/flatpickr/flatpickr.js";
-import "../../../../vendor/flatpickr/ko.js";
 import "./date-picker.js";
 import "./index.css";
 import { useLayoutEffect, useRef } from "react";
@@ -15,5 +12,9 @@ export function DatePicker(props) {
     return () => queueMicrotask(window.DSDatePicker.pruneDetached);
   }, []);
 
-  return <Input {...props} ref={field} type="text" data-af-datepicker="" />;
+  return (
+    <div className="ds-date-input">
+      <Input {...props} ref={field} type="text" data-af-datepicker="" />
+    </div>
+  );
 }

@@ -9,9 +9,11 @@
     "test": "node tests/run.cjs"
   },
   "dependencies": {
+    "@daypicker/react": "10.0.3",
     "html-react-parser": "6.1.10",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-resizable-panels": "4.27.7"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "6.3.0",

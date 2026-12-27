@@ -130,9 +130,9 @@
 .topbar__brand .brand__mark {
   width: 40px;
   height: 40px;
-  border: 1px solid #101828;
+  border: 1px solid var(--guide-blue);
   border-radius: 10px;
-  background: #17243a;
+  background: var(--guide-blue);
   font-size: 0.9375rem;
 }
 .topbar__brand .version {

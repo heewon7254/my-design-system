@@ -1,3 +1,31 @@
+.ds-dialog {
+  width: min(36rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  margin: auto;
+  border: 1px solid var(--ds-ui-border);
+  border-radius: var(--ds-component-radius);
+  padding: var(--ds-component-padding);
+  color: var(--ds-ui-text);
+  background: var(--ds-ui-surface);
+  box-shadow: var(--ds-shadow-lg);
+}
+.ds-dialog::backdrop {
+  background: var(--ds-overlay-backdrop);
+  backdrop-filter: blur(3px);
+}
+.ds-dialog--sheet {
+  margin: auto auto 0;
+  width: min(48rem, 100%);
+  border-radius: var(--ds-component-radius) var(--ds-component-radius) 0 0;
+}
+.ds-dialog--drawer {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(26rem, 100%);
+  border-radius: 0;
+}
 .ds-layer {
   padding: 0;
   width: min(32rem, calc(100vw - 32px));
@@ -26,4 +54,77 @@
   height: 100dvh;
   max-height: 100dvh;
   border-radius: 0;
+}
+html:has(dialog[data-ui-dialog]:modal) {
+  overflow: hidden;
+}
+.ds-layer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--ds-ui-border);
+}
+.ds-layer__header h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+.ds-button.ds-layer__close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ds-ui-muted);
+  background: color-mix(in srgb, var(--ds-ui-text) 8%, var(--ds-ui-surface));
+}
+.ds-button.ds-layer__close:hover {
+  color: var(--ds-ui-text);
+  background: color-mix(in srgb, var(--ds-ui-text) 14%, var(--ds-ui-surface));
+}
+.ds-layer__body {
+  padding: 24px;
+}
+.ds-layer__body > .ds-help:first-child {
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+.ds-layer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--ds-ui-border);
+}
+.ds-layer__body .ds-layer__actions {
+  margin: 24px -24px -24px;
+}
+@media (max-width: 480px) {
+  .ds-layer__header {
+    padding: 16px;
+  }
+  .ds-layer__body {
+    padding: 16px;
+  }
+  .ds-layer__actions {
+    padding: 16px;
+  }
+  .ds-layer__body .ds-layer__actions {
+    margin: 16px -16px -16px;
+  }
+}
+@media (pointer: coarse) {
+  .ds-button.ds-layer__close {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
 }

@@ -174,6 +174,7 @@ export function ExampleTabs({ id, label, title, examples }) {
         <div
           key={name}
           className="docs-code-panel code-shell"
+          data-code-language={name}
           id={id + "-code-" + index}
           role="tabpanel"
           aria-labelledby={id + "-code-" + index + "-tab"}

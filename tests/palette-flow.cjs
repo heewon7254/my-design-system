@@ -6,6 +6,41 @@ const base = process.env.DOCS_URL || "http://127.0.0.1:5517/index.html";
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
+    const legacy = await browser.newPage();
+    await legacy.goto(base + "?brand=%236750a4&palette=6750a4,d8a71d,10b981#color-selection");
+    const primary = legacy.locator('[data-seed-hex="0"]');
+    await primary.waitFor();
+    await legacy.evaluate(() => {
+      localStorage.setItem("ds-palette-draft-v2", JSON.stringify({
+        colors: ["#6750A4", "#D8A71D", "#10B981"].map((hex) => ({ hex, locked: true })),
+        selected: 0,
+        generation: 0,
+      }));
+    });
+    await legacy.reload();
+    assert.equal(await primary.inputValue(), "#092357");
+    await legacy.evaluate(() => {
+      localStorage.setItem("ds-palette-draft-v2", JSON.stringify({
+        colors: [
+          { hex: "#6750A4", locked: true },
+          { hex: "#38559F", locked: false },
+        ],
+        selected: 1,
+        generation: 7,
+        brandVersion: 1,
+      }));
+    });
+    await legacy.goto(base + "?brand=%236750a4&palette=6750a4,38559f#color-selection");
+    assert.equal(await primary.inputValue(), "#092357");
+    assert.equal(await legacy.locator("[data-docs-brand-label]").textContent(), "#092357");
+    const swatch = legacy.locator("[data-color-comparison] .docs-swatch span").first();
+    assert.equal(await swatch.evaluate((el) => getComputedStyle(el).backgroundColor), "rgb(9, 35, 87)");
+    const migratedDraft = await legacy.evaluate(() => JSON.parse(localStorage.getItem("ds-palette-draft-v2")));
+    assert.equal(migratedDraft.colors.length, 2);
+    assert.equal(migratedDraft.colors[1].locked, false);
+    assert.equal(migratedDraft.selected, 1);
+    assert.equal(migratedDraft.generation, 7);
+    await legacy.close();
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
     const errors = [];

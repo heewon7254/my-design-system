@@ -4,6 +4,9 @@ export const scopes = ["client", "admin", "compare"];
 export const devices = ["desktop", "tablet", "mobile"];
 export const modes = ["light", "dark"];
 const storageKey = "ds-docs-preferences";
+export const previousBrand = "#6750a4";
+const defaultBrand = "#092357";
+const defaultPalette = defaultBrand.slice(1) + ",d8a71d,10b981";
 const hexPattern = /^#[0-9a-f]{6}$/i;
 const palettePattern = /^(?:[0-9a-f]{6},){0,5}[0-9a-f]{6}$/i;
 // 팔레트 저장 형식 검증
@@ -18,12 +21,21 @@ export function readPreferences() {
     saved = JSON.parse(localStorage.getItem(storageKey)) || {};
   } catch {}
   const query = Object.fromEntries(new URLSearchParams(location.search));
-  const palette = [query.palette, saved.palette, "6750a4,d8a71d,10b981"].find(isPalette);
+  // 이전 버전은 기본 팔레트도 URL과 로컬 저장소에 자동으로 기록했다.
+  for (const source of [query, saved]) {
+    if (source.brandVersion || !isPalette(source.palette)) continue;
+    const [primary, ...others] = source.palette.toLowerCase().split(",");
+    if ("#" + primary !== previousBrand) continue;
+    if (source.brand && source.brand.toLowerCase?.() !== previousBrand) continue;
+    source.palette = [defaultBrand.slice(1), ...others].join(",");
+    source.brand = defaultBrand;
+  }
+  const palette = [query.palette, saved.palette, defaultPalette].find(isPalette);
   const brand = [
     query.brand,
     isPalette(query.palette) && "#" + palette.split(",")[0],
     saved.brand,
-    "#6750a4",
+    defaultBrand,
   ].find(isHex);
   return {
     scope: [query.scope, saved.scope, "client"].find((value) => scopes.includes(value)),
@@ -36,11 +48,13 @@ export function readPreferences() {
 
 // 설정을 주소와 저장소에 저장
 export function persistPreferences(settings) {
+  const persisted = settings.brand === previousBrand ? { ...settings, brandVersion: 1 } : settings;
   try {
-    localStorage.setItem(storageKey, JSON.stringify(settings));
+    localStorage.setItem(storageKey, JSON.stringify(persisted));
   } catch {}
   const url = new URL(location.href);
-  Object.entries(settings).forEach(([key, value]) => url.searchParams.set(key, value));
+  url.searchParams.delete("brandVersion");
+  Object.entries(persisted).forEach(([key, value]) => url.searchParams.set(key, value));
   history.replaceState(history.state, "", url);
 }
 

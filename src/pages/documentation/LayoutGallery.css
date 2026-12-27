@@ -1,0 +1,79 @@
+/* 레이아웃 비교 예시 */
+.docs-layout-gallery .docs-preview-frame {
+  border-radius: 0;
+}
+.docs-layout-gallery .docs-preview-content {
+  padding: clamp(16px, 3cqi, 32px);
+}
+.docs-layout-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(100px, 18%) minmax(0, 1fr);
+  gap: var(--ds-space-24);
+}
+.docs-layout-gallery .docs-layout-row + .docs-layout-row {
+  border-top: 1px solid var(--ds-ui-border);
+  margin-block-start: var(--ds-space-24);
+  padding-block-start: var(--ds-space-24);
+}
+.docs-layout-key {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+.docs-layout-key span {
+  font-size: 0.875em;
+  color: var(--ds-ui-muted);
+}
+.docs-layout-sample {
+  min-width: 0;
+  --layout-hatch: repeating-linear-gradient(
+    -45deg,
+    transparent 0 4px,
+    color-mix(in srgb, var(--ds-color-action) 20%, transparent) 4px 5px
+  );
+}
+.docs-layout-cell {
+  padding: var(--ds-space-12) var(--ds-space-16);
+  text-align: center;
+  font-size: 0.9375em;
+  font-weight: 600;
+  color: var(--ds-ui-text);
+  background: var(--ds-color-subtle);
+  border: 1px solid var(--ds-color-border);
+}
+/* Container */
+.docs-layout-sample .ds-container {
+  background: var(--layout-hatch);
+  border-inline: 1px dashed var(--ds-color-action);
+}
+.docs-layout-sample .ds-container .docs-layout-cell {
+  background: color-mix(in srgb, var(--ds-color-action) 12%, var(--ds-ui-surface));
+  padding-block: var(--ds-space-20);
+}
+/* Section */
+.docs-layout-sample .ds-section {
+  background:
+    linear-gradient(var(--ds-ui-surface), var(--ds-ui-surface)) content-box,
+    var(--layout-hatch);
+}
+/* Split Pane */
+.docs-layout-gallery .ds-split-pane .docs-layout-cell {
+  display: grid;
+  min-height: 160px;
+  place-items: center;
+}
+@container ds-preview (max-width:640px) {
+  .docs-layout-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-space-12);
+  }
+  .docs-layout-key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .docs-layout-cell {
+    padding-inline: var(--ds-space-8);
+  }
+}

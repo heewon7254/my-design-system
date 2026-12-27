@@ -1,0 +1,40 @@
+﻿.ds-share [role="status"] {
+  margin: 0;
+  color: var(--ds-ui-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.ds-share [role="status"]:not(:empty) {
+  margin-block-start: var(--ds-space-8);
+}
+.ds-share .ds-table th:last-child {
+  width: 5rem;
+  text-align: center;
+}
+.ds-share .ds-table td:last-child {
+  text-align: center;
+}
+.ds-share--fixed {
+  position: fixed;
+  inset-inline-end: max(20px, env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-12);
+  max-width: calc(100% - 40px);
+}
+.ds-share--fixed .ds-button {
+  --ds-control-height: 52px;
+  border-radius: 50%;
+  box-shadow: var(--ds-shadow-md);
+}
+.ds-share--fixed [role="status"]:not(:empty) {
+  order: -1;
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--ds-ui-surface);
+  color: var(--ds-ui-text);
+  border-radius: var(--ds-control-radius);
+  box-shadow: var(--ds-shadow-md);
+}

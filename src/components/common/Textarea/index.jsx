@@ -1,3 +1,4 @@
+import "../Input/index.css";
 import "./index.css";
 
 // 공용 여러 줄 입력 표시

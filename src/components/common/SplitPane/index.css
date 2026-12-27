@@ -1,0 +1,50 @@
+.ds-split-pane {
+  min-width: 0;
+}
+.ds-split-pane__handle {
+  width: 24px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  color: var(--ds-control-border);
+  touch-action: none;
+}
+.ds-split-pane__handle::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: currentColor;
+}
+.ds-split-pane__handle::after {
+  content: "";
+  position: relative;
+  width: 4px;
+  height: 24px;
+  border-inline: 2px solid currentColor;
+  background: var(--ds-ui-surface);
+  box-shadow: 0 0 0 4px var(--ds-ui-surface);
+}
+.ds-split-pane__handle:hover {
+  color: var(--ds-color-action);
+}
+.ds-split-pane__handle:focus-visible {
+  color: var(--ds-color-action);
+  outline: 2px solid var(--ds-color-focus);
+  outline-offset: -2px;
+}
+.ds-split-pane__handle[data-separator="active"] {
+  color: var(--ds-color-action);
+}
+/* 좁은 화면에서도 패널을 다시 마운트하지 않아 입력 상태를 보존한다. */
+.ds-split-pane[data-stacked="true"] > [data-group] {
+  flex-direction: column !important;
+  height: auto !important;
+  gap: var(--ds-space-16);
+}
+.ds-split-pane[data-stacked="true"] > [data-group] > [data-panel] {
+  flex: none !important;
+}
+.ds-split-pane[data-stacked="true"] .ds-split-pane__handle {
+  display: none;
+}
