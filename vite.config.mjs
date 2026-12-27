@@ -3,8 +3,8 @@ import react from "@vitejs/plugin-react";
 
 import { standaloneAssets } from "./standalone-assets.mjs";
 
-export default defineConfig({
-  base: "./",
+export default defineConfig(({ command, isPreview }) => ({
+  base: command === "build" || isPreview ? "/my-design-system/" : "/",
   build: {
     rolldownOptions: {
       output: {
@@ -19,4 +19,4 @@ export default defineConfig({
     },
   },
   plugins: [react(), standaloneAssets()],
-});
+}));
